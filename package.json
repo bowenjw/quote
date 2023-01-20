@@ -4,19 +4,16 @@
   "description": "A TypeScript Discord bot template",
   "main": "dist/bot.js",
   "scripts": {
-    "start": "ts-node src/bot.ts",
+    "start": "node .",
     "dev": "nodemon src/bot.ts --no-deployment",
-    "build": "tsc && cp .env dist/"
+    "build": "tsc"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/ppauel/typescript-discord-bot.git"
   },
-  "author": "pauel",
+  "author": "John William Bowen",
   "license": "MIT",
-  "bugs": {
-    "url": "https://github.com/ppauel/typescript-discord-bot/issues"
-  },
   "homepage": "https://github.com/ppauel/typescript-discord-bot#readme",
   "dependencies": {
     "discord.js": "^14.7.1",
