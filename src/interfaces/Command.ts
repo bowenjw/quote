@@ -1,4 +1,4 @@
-import ExtendedClient from '../classes/Client';
+import ExtendedClient from '../classes/ExtendedClient';
 import { ChatInputCommandInteraction, CommandInteraction, ContextMenuCommandBuilder, ContextMenuCommandInteraction, MessageContextMenuCommandInteraction, SlashCommandBuilder, SlashCommandSubcommandsOnlyBuilder, UserContextMenuCommandInteraction } from 'discord.js';
 
 export interface Command {

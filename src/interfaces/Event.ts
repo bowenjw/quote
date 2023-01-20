@@ -1,4 +1,4 @@
-import ExtendedClient from '../classes/Client';
+import ExtendedClient from '../classes/ExtendedClient';
 import { ClientEvents as DiscordClientEvents } from 'discord.js';
 
 export interface Event {

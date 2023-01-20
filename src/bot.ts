@@ -1,5 +1,5 @@
-import { GatewayIntentBits as Intents, Partials } from 'discord.js';
-import ExtendedClient from './classes/Client';
+import { GatewayIntentBits as Intents } from 'discord.js';
+import ExtendedClient from './classes/ExtendedClient';
 import { config } from 'dotenv';
 
 // Load .env file contents
@@ -12,11 +12,5 @@ new ExtendedClient({
         Intents.GuildMessages,
         Intents.MessageContent,
         Intents.GuildMembers,
-    ],
-    partials: [
-        Partials.Message,
-        Partials.Channel,
-        Partials.Reaction,
-        Partials.GuildMember,
     ],
 }).login(process.env.TOKEN);

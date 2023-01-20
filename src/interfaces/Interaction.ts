@@ -1,5 +1,5 @@
 import { AnySelectMenuInteraction, ButtonInteraction, ChannelSelectMenuInteraction, Interaction as dInteraction, MentionableSelectMenuInteraction, ModalSubmitInteraction, RoleSelectMenuInteraction, StringSelectMenuInteraction, UserSelectMenuInteraction } from 'discord.js';
-import ExtendedClient from '../classes/Client';
+import ExtendedClient from '../classes/ExtendedClient';
 
 export interface Interaction {
     name: string;
