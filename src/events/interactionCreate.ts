@@ -1,5 +1,5 @@
 import { ApplicationCommandType, ComponentType, Events, Interaction, InteractionType, RepliableInteraction } from 'discord.js';
-import ExtendedClient from '../classes/ExtendedClient';
+import ExtendedClient from '../classes/Client';
 import { Event } from '../interfaces';
 
 const errorMessage = 'There was an error while executing this interaction.';
