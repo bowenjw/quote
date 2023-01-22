@@ -1,4 +1,4 @@
-import { ApplicationCommand, Client, ClientOptions, Collection, HexColorString, REST, RESTPostAPIApplicationCommandsJSONBody, Routes } from 'discord.js';
+import { ApplicationCommand, Client, ClientOptions, Collection, ColorResolvable, REST, RESTPostAPIApplicationCommandsJSONBody, Routes } from 'discord.js';
 import { AnySelectMenu, Button, ChatInputCommand, Command, ContextMenu, Event, Interaction, ModalSubmit } from '../interfaces';
 import configJSON from '../config.json';
 import path from 'path';
@@ -29,15 +29,15 @@ interface Config {
         useGuildCommands: boolean
     },
     colors: {
-        embed: HexColorString,
-        bot: HexColorString
+        embed: ColorResolvable,
+        bot: ColorResolvable
     },
     restVersion: '10'
 }
 /**
  * ExtendedClient is extends frome `Discord.js`'s Client
  */
-class ExtendedClient extends Client {
+export default class ExtendedClient extends Client {
 
     /**
      * Collection of Chat Input Commands
@@ -113,29 +113,15 @@ class ExtendedClient extends Client {
             }),
         );
     }
-
-    /**
-     * Logs the client in, establishing a WebSocket connection to Discord.
-     * @param token Token of the account to log in with
-     * @returns Token of the account used
-     * @see https://discord.js.org/#/docs/discord.js/main/class/Client?scrollTo=login
-     */
-    public login(token?:string): Promise<string> {
-
-        // Login
-        if (!token) {
-            console.error('\nNo token was specified. Did you create a .env file?\n');
-            return Promise.resolve('No token was specified. Did you create a .env file?');
-        }
-        else {return super.login(token);}
-    }
     /**
      * Depolys Application Commands to Discord
      * @see https://discord.com/developers/docs/interactions/application-commands
      */
     public async deploy() {
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-        const rest = new REST({ version: this.config.restVersion }).setToken(this.token!),
+
+        if (!this.token) { return console.log('[Error] Token not present at command deployment'); }
+
+        const rest = new REST({ version: this.config.restVersion }).setToken(this.token),
             globalDeploy:RESTPostAPIApplicationCommandsJSONBody[] = (Array.from(this.commands.filter(cmd => cmd.global === true).values()).map(m => m.options.toJSON()) as RESTPostAPIApplicationCommandsJSONBody[])
                 .concat(Array.from(this.contextMenus.filter(cmd => cmd.global === true).values()).map(m => m.options.toJSON()) as RESTPostAPIApplicationCommandsJSONBody[]),
 
@@ -145,21 +131,21 @@ class ExtendedClient extends Client {
         console.log('Deploying commands...');
 
         // Deploy global commands
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-        const applicationCommands = await rest.put(Routes.applicationCommands(this.user!.id), { body: globalDeploy })
+        if (!this.user?.id) return console.log('[Error] Application ID not present at command deployment');
+
+        const applicationCommands = await rest.put(Routes.applicationCommands(this.user?.id), { body: globalDeploy })
             .catch(console.error) as ApplicationCommand[];
 
         console.log(`Deployed ${applicationCommands.length} global commands`);
 
         // Deploy guild commands
         if (!this.config.interactions.useGuildCommands) return;
-        if (this.config.guild === 'your_guild_id') return console.log('Please specify a guild id in order to use guild commands');
-        const guildId = this.config.guild;
-        const guild = await this.guilds.fetch(guildId).catch(console.error);
-        if (!guild) return;
+        const guild = this.guilds.cache.get(this.config.guild);
+        if (!guild) {
+            return console.log('[WARNING] Please check a guild id in order to use guild commands');
+        }
 
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-        const applicationGuildCommands = await rest.put(Routes.applicationGuildCommands(this.user!.id, guildId), { body: guildDeploy })
+        const applicationGuildCommands = await rest.put(Routes.applicationGuildCommands(this.user?.id, this.config.guild), { body: guildDeploy })
             .catch(console.error) as ApplicationCommand[];
 
         console.log(`Deployed ${applicationGuildCommands?.length || 0} guild commands to ${guild.name}`);
@@ -186,6 +172,7 @@ function fileToCollection<Type extends Command | Interaction>(dirPath:string):Co
                 });
             });
         });
+
         dirents.filter(dirent => !dirent.isDirectory() && dirent.name.endsWith(tsNodeRun ? '.ts' : '.js')).forEach((file) => {
             import(path.join(dirPath, file.name)).then((resp: { default: Type }) => {
                 collection.set(((resp.default as Command).options != undefined) ? (resp.default as Command).options.name : (resp.default as Interaction).name, resp.default);
@@ -194,7 +181,7 @@ function fileToCollection<Type extends Command | Interaction>(dirPath:string):Co
     }
     catch (error) {
         if (isErrnoException(error) && error.code == 'ENOENT' && error.syscall == 'scandir') {
-            console.log(`Directory not found at ${error.path}`);
+            console.log(`[WARNING] Directory not found at ${error.path}`);
         }
         else {
             throw error;
@@ -211,5 +198,3 @@ function fileToCollection<Type extends Command | Interaction>(dirPath:string):Co
 function isErrnoException(error: unknown): error is NodeJS.ErrnoException {
     return error instanceof Error;
 }
-
-export default ExtendedClient;

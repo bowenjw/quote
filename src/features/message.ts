@@ -1,5 +1,6 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, Message, MessageActionRowComponentBuilder, TextChannel, ThreadChannel } from 'discord.js';
-import ExtendedClient from '../classes/ExtendedClient';
+import ExtendedClient from '../classes/Client';
+import i18n from '../i18n';
 
 // eslint-disable-next-line no-useless-escape
 export const messageReExp = /(https:\/\/)?[-a-zA-Z0-9@:%._\+~#=]{0,256}\.?discord\.com\/channels\/[0-9]{0,22}\/[0-9]{0,22}\/[0-9]{0,22}/gim;
@@ -25,7 +26,7 @@ export function jumbButton(m:Message<true>) {
         .addComponents(new ButtonBuilder()
             .setURL(m.url)
             .setStyle(ButtonStyle.Link)
-            .setLabel('Jump to Message'));
+            .setLabel(i18n(m.guild.preferredLocale, 'message-jump')));
 }
 
 export async function getMessage(client:ExtendedClient, linkedMessageIds:string[]) {
