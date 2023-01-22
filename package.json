@@ -11,7 +11,9 @@
     "start:manager": "node ./dist/manger.js",
     "dev:bot": "nodemon src/bot.ts",
     "dev:manager": "nodemon src/manager.ts",
-    "build": "tsc --project tsconfig.json"
+    "prebuild":"npm i --save-dev typescript",
+    "build": "tsc --project tsconfig.json",
+    "postbuild":"npm remove typescript"
   },
   "repository": {
     "type": "git",
