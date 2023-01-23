@@ -27,7 +27,7 @@ const command: ChatInputCommand = {
                     .setLabel(i18n(locale, 'info-support'))
                     .setStyle(ButtonStyle.Link))
                 .addComponents(new ButtonBuilder()
-                    .setURL('discord://discord.com/api/oauth2/authorize?client_id=1065105541313077458&permissions=412317191168&scope=bot')
+                    .setURL('discord://discord.com/api/oauth2/authorize?client_id=1065105541313077458&permissions=292057860096&scope=bot')
                     .setLabel(i18n(locale, 'info-invite'))
                     .setStyle(ButtonStyle.Link));
         interaction.reply({
