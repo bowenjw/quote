@@ -15,6 +15,7 @@ new ExtendedClient({
     ],
     partials: [
         Partials.Message,
+        Partials.User,
         Partials.GuildMember,
     ],
 }).login(process.env.TOKEN);
