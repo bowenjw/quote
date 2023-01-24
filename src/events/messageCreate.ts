@@ -24,7 +24,7 @@ const event: Event = {
                 linkedMessage.channel == message.channel)) {
 
                 await message.reply({
-                    embeds: [messageEmbed(client, linkedMessage)],
+                    embeds: await messageEmbed(client, linkedMessage),
                     components: [jumbButton(linkedMessage)],
                     allowedMentions: { repliedUser:false },
                 }).catch(console.log);
