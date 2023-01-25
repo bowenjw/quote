@@ -1,5 +1,5 @@
-import { Events, Message, PermissionsBitField } from 'discord.js';
-import { getMessage, jumbButton, messageEmbed, messageReExp } from '../features/message';
+import { ActionRowBuilder, ChannelType, EmbedBuilder, Events, Message, MessageActionRowComponentBuilder, PermissionsBitField } from 'discord.js';
+import { getForumEmbeds, getMessageEmbeds, jumpButton, messageReExp } from '../features/message';
 import { Event } from '../interfaces';
 
 // eslint-disable-next-line no-useless-escape
@@ -10,25 +10,45 @@ const event: Event = {
     once: false,
     execute: async (client, message: Message) => {
         if (!message.inGuild() || message.author == client.user) { return; }
-        let match: RegExpExecArray | null;
-
+        let match: RegExpExecArray | null,
+            embeds:EmbedBuilder[] = [],
+            render:EmbedBuilder[] | undefined,
+            jumpRow:ActionRowBuilder<MessageActionRowComponentBuilder> | undefined,
+            linkedMessage: Message<true> | undefined;
         while ((match = messageReExp.exec(message.content)) != null) {
-            const linkedMessageIds = match[0].split('discord.com/channels/')[1].split('/');
+            const linkedIds = match[0].split('discord.com/channels/')[1].split('/');
 
-            if (linkedMessageIds[0] != message.guildId) { continue; }
+            if (linkedIds[0] != message.guildId) { continue; }
 
-            const linkedMessage = await getMessage(client, linkedMessageIds).catch((e) => console.error(e));
+            const channel = message.guild.channels.cache.find((_g, k) => k == linkedIds[1]);
 
-            if (linkedMessage != undefined &&
-                (linkedMessage.channel.permissionsFor(linkedMessage.guild.roles.everyone).has(PermissionsBitField.Flags.ViewChannel) ||
-                linkedMessage.channel == message.channel)) {
+            if (!channel) { continue; }
 
-                await message.reply({
-                    embeds: await messageEmbed(client, linkedMessage),
-                    components: [jumbButton(linkedMessage)],
-                    allowedMentions: { repliedUser:false },
-                }).catch(console.log);
+            if (channel.type == ChannelType.PublicThread && linkedIds.length == 2) {
+
+                linkedMessage = (await channel.messages.fetch()).sort().first();
+
+                if (!linkedMessage) { continue; }
+
+                render = await getForumEmbeds(client, channel);
+
+                if (render) { embeds = render; }
+                jumpRow = jumpButton(linkedMessage.url, linkedMessage.guild.preferredLocale, true);
             }
+            else if (channel.type == ChannelType.GuildText && channel.permissionsFor(message.guild.roles.everyone).has(PermissionsBitField.Flags.ViewChannel)) {
+                linkedMessage = channel.messages.cache.find((_c, k) => k == linkedIds[2]);
+                if (!linkedMessage) { continue; }
+                embeds = await getMessageEmbeds(client, linkedMessage);
+                jumpRow = jumpButton(linkedMessage.url, linkedMessage.guild.preferredLocale, false);
+            }
+
+            if (!linkedMessage || !jumpRow) { continue; }
+            await message.reply({
+                embeds: embeds,
+                components: [jumpRow],
+                allowedMentions: { repliedUser:false },
+            }).catch(console.log);
+
         }
     },
 };

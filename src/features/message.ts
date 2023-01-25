@@ -1,20 +1,51 @@
-import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, Message, MessageActionRowComponentBuilder, TextChannel, ThreadChannel } from 'discord.js';
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType, EmbedBuilder, GuildForumTagEmoji, Locale, Message, MessageActionRowComponentBuilder, PublicThreadChannel } from 'discord.js';
 import ExtendedClient from '../classes/Client';
 import i18n from '../i18n';
 
 // eslint-disable-next-line no-useless-escape
-export const messageReExp = /(https:\/\/)?[-a-zA-Z0-9@:%._\+~#=]{0,256}\.?discord\.com\/channels\/[0-9]{0,22}\/[0-9]{0,22}\/[0-9]{0,22}/gim;
+export const messageReExp = /(https:\/\/)?[-a-zA-Z0-9@:%._\+~#=]{0,256}\.?discord\.com\/channels\/[0-9]{0,22}\/[0-9]{0,22}(\/[0-9]{0,22})?$/gim;
 
 // eslint-disable-next-line no-useless-escape
 const tenorReExp = /(https:\/\/)?[-a-zA-Z0-9@:%._\+~#=]{0,256}\.?tenor\.com\/view\/.{8,256}/gim;
 
-export async function messageEmbed(client:ExtendedClient, m:Message) {
+export function getMessageEmbeds(client:ExtendedClient, m:Message<true>) {
     const name = m.member?.displayName == undefined ? m.author.username : m.member.displayName,
         embeds: EmbedBuilder[] = [ new EmbedBuilder()
             .setAuthor({ name:`${name}`, iconURL:m.author.displayAvatarURL({ forceStatic:true }) })
             .setColor(client.config.colors.embed)
-            .setTimestamp(m.createdAt)],
-        images = m.attachments.filter((a) => a.contentType && ['image/png', 'image/jpeg', 'image/gif'].includes(a.contentType));
+            .setTimestamp(m.createdAt)];
+    return addMediaToEmbeds(embeds, m);
+}
+
+export function jumpButton(url:string, locale:Locale, forum:boolean) {
+    return new ActionRowBuilder<MessageActionRowComponentBuilder>()
+        .addComponents(new ButtonBuilder()
+            .setURL(url)
+            .setStyle(ButtonStyle.Link)
+            .setLabel(i18n(locale, forum ? 'forum-jump' : 'message-jump')));
+}
+
+export async function getForumEmbeds(client:ExtendedClient, thread:PublicThreadChannel) {
+    const firstMessage = (await thread.messages.fetch()).sort().first();
+    if (firstMessage == undefined) return;
+    const embed = [new EmbedBuilder()
+        .setAuthor({ iconURL:firstMessage.member?.displayAvatarURL({ forceStatic:true }), name:`${firstMessage.member?.displayName}` })
+        .setTitle(thread.name)
+        .setDescription(firstMessage.content || null)
+        .setColor(client.config.colors.embed)
+        .setTimestamp(thread.createdAt)];
+
+    if (thread.parent?.type != ChannelType.GuildForum) return;
+
+    let tags = '';
+    thread.parent.availableTags.filter(tag => thread.appliedTags.includes(tag.id)).forEach(tag => tags += `${getEmoji(tag.emoji)} \`${tag.name}\`, `);
+    embed[0].setFields({ name: i18n(thread.guild.preferredLocale, 'forum-tags'), value: tags.slice(0, -2) });
+
+    return addMediaToEmbeds(embed, firstMessage);
+}
+
+async function addMediaToEmbeds(embeds:EmbedBuilder[], m:Message<true>) {
+    const images = m.attachments.filter((a) => a.contentType && ['image/png', 'image/jpeg', 'image/gif'].includes(a.contentType));
     if (m.content) {
         embeds[0].setDescription(m.content);
     }
@@ -24,10 +55,10 @@ export async function messageEmbed(client:ExtendedClient, m:Message) {
         images.forEach(a => {
             if (first && firstURL) {
                 first = false;
-                embeds[0].setURL('https://test.locl').setImage(firstURL);
+                embeds[0].setURL('https://test.local').setImage(firstURL);
             }
             else {
-                embeds.push(new EmbedBuilder().setURL('https://test.locl').setImage(a.url));
+                embeds.push(new EmbedBuilder().setURL('https://test.local').setImage(a.url));
                 if (count == 3) return;
             }
             count++;
@@ -47,23 +78,14 @@ export async function messageEmbed(client:ExtendedClient, m:Message) {
     return embeds;
 }
 
-export function jumbButton(m:Message<true>) {
-    return new ActionRowBuilder<MessageActionRowComponentBuilder>()
-        .addComponents(new ButtonBuilder()
-            .setURL(m.url)
-            .setStyle(ButtonStyle.Link)
-            .setLabel(i18n(m.guild.preferredLocale, 'message-jump')));
+function getEmoji(emoji:GuildForumTagEmoji | null) {
+    if (emoji == null) {
+        return '';
+    }
+    else if (emoji.id == null) {
+        return emoji.name;
+    }
+    else {
+        return `<:${emoji.name}:${emoji.id}>`;
+    }
 }
-
-export async function getMessage(client:ExtendedClient, linkedMessageIds:string[]) {
-    const guild = client.guilds.cache.get(linkedMessageIds[0]);
-    if (!guild) { return undefined; }
-
-    const channel = guild.channels.cache.get(linkedMessageIds[1]) as ThreadChannel | TextChannel;
-    if (!channel) { return undefined; }
-
-    const linkedMessage = await channel.messages.fetch({ message:linkedMessageIds[2], cache:false, force:true });
-    if (!linkedMessage) { return undefined; }
-    return linkedMessage;
-}
-
