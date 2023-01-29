@@ -12,7 +12,7 @@ const command: ChatInputCommand = {
         .setDescriptionLocalizations(localization('info-description'))
         .setDMPermission(true),
     global: true,
-    execute: async (client, interaction) => {
+    async execute(client, interaction) {
         const locale = interaction.inGuild() ? interaction.guildLocale : interaction.locale,
             embed = new EmbedBuilder()
                 .setTitle(`${client.user?.username}`)
