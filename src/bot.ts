@@ -11,11 +11,9 @@ new ExtendedClient({
         Intents.Guilds,
         Intents.GuildMessages,
         Intents.MessageContent,
-        Intents.GuildMembers,
     ],
     partials: [
         Partials.Message,
         Partials.User,
-        Partials.GuildMember,
     ],
 }).login(process.env.TOKEN);

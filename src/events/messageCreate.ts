@@ -9,13 +9,15 @@ const event: Event = {
     name: Events.MessageCreate,
     once: false,
     execute: async (client, message: Message) => {
+        console.log(message);
         if (!message.inGuild() || message.author == client.user) { return; }
         let match: RegExpExecArray | null,
-            embeds:EmbedBuilder[] = [],
-            render:EmbedBuilder[] | undefined,
-            jumpRow:ActionRowBuilder<MessageActionRowComponentBuilder> | undefined,
+            embeds: EmbedBuilder[] = [],
+            render: EmbedBuilder[] | undefined,
+            jumpRow: ActionRowBuilder<MessageActionRowComponentBuilder> | undefined,
             linkedMessage: Message<true> | undefined;
         while ((match = messageReExp.exec(message.content)) != null) {
+            // console.log(match);
             const linkedIds = match[0].split('discord.com/channels/')[1].split('/');
 
             if (linkedIds[0] != message.guildId) { continue; }
@@ -35,8 +37,9 @@ const event: Event = {
                 if (render) { embeds = render; }
                 jumpRow = jumpButton(linkedMessage.url, linkedMessage.guild.preferredLocale, true);
             }
-            else if (channel.type == ChannelType.GuildText && channel.permissionsFor(message.guild.roles.everyone).has(PermissionsBitField.Flags.ViewChannel)) {
-                linkedMessage = channel.messages.cache.find((_c, k) => k == linkedIds[2]);
+            else if ((channel.type != ChannelType.GuildCategory && channel.type != ChannelType.GuildStageVoice) && (channel.permissionsFor(message.guild.roles.everyone).has(PermissionsBitField.Flags.ViewChannel) || channel.id == message.channelId)) {
+                linkedMessage = await channel.messages.fetch(linkedIds[2]);
+                // console.log(linkedMessage);
                 if (!linkedMessage) { continue; }
                 embeds = await getMessageEmbeds(client, linkedMessage);
                 jumpRow = jumpButton(linkedMessage.url, linkedMessage.guild.preferredLocale, false);
