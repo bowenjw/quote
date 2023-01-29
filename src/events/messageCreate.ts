@@ -9,7 +9,7 @@ const event: Event = {
     name: Events.MessageCreate,
     once: false,
     execute: async (client, message: Message) => {
-        console.log(message);
+        // console.log(message);
         if (!message.inGuild() || message.author == client.user) { return; }
         let match: RegExpExecArray | null,
             embeds: EmbedBuilder[] = [],
@@ -28,11 +28,11 @@ const event: Event = {
 
             if (channel.type == ChannelType.PublicThread && linkedIds.length == 2) {
 
-                linkedMessage = (await channel.messages.fetch()).sort().first();
+                linkedMessage = (await channel.messages.fetch({ limit:channel.messageCount ? channel.messageCount + 1 : 1, cache: false })).sort().first();
 
                 if (!linkedMessage) { continue; }
 
-                render = await getForumEmbeds(client, channel);
+                render = await getForumEmbeds(client, channel, linkedMessage);
 
                 if (render) { embeds = render; }
                 jumpRow = jumpButton(linkedMessage.url, linkedMessage.guild.preferredLocale, true);

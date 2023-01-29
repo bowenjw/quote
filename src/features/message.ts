@@ -25,23 +25,22 @@ export function jumpButton(url:string, locale:Locale, forum:boolean) {
             .setLabel(i18n(locale, forum ? 'forum-jump' : 'message-jump')));
 }
 
-export async function getForumEmbeds(client:ExtendedClient, thread:PublicThreadChannel) {
-    const firstMessage = (await thread.messages.fetch()).sort().first();
-    if (firstMessage == undefined) return;
+export async function getForumEmbeds(client:ExtendedClient, thread:PublicThreadChannel, message: Message<true>) {
+    if (thread.parent?.type != ChannelType.GuildForum) return;
     const embed = [new EmbedBuilder()
-        .setAuthor({ iconURL:firstMessage.member?.displayAvatarURL({ forceStatic:true }), name:`${firstMessage.member?.displayName}` })
+        .setAuthor({ iconURL:message.member?.displayAvatarURL({ forceStatic:true }), name:`${message.member?.displayName}` })
         .setTitle(thread.name)
-        .setDescription(firstMessage.content || null)
+        .setDescription(message.content || null)
         .setColor(client.config.colors.embed)
         .setTimestamp(thread.createdAt)];
 
-    if (thread.parent?.type != ChannelType.GuildForum) return;
+    if (thread.appliedTags.length != 0) {
+        let tags = '';
+        thread.parent.availableTags.filter(tag => thread.appliedTags.includes(tag.id)).forEach(tag => tags += `${getEmoji(tag.emoji)} \`${tag.name}\`, `);
+        embed[0].setFields({ name: i18n(thread.guild.preferredLocale, 'forum-tags'), value: tags.slice(0, -2) });
+    }
 
-    let tags = '';
-    thread.parent.availableTags.filter(tag => thread.appliedTags.includes(tag.id)).forEach(tag => tags += `${getEmoji(tag.emoji)} \`${tag.name}\`, `);
-    embed[0].setFields({ name: i18n(thread.guild.preferredLocale, 'forum-tags'), value: tags.slice(0, -2) });
-
-    return addMediaToEmbeds(embed, firstMessage);
+    return addMediaToEmbeds(embed, message);
 }
 
 async function addMediaToEmbeds(embeds:EmbedBuilder[], m:Message<true>) {
@@ -49,6 +48,7 @@ async function addMediaToEmbeds(embeds:EmbedBuilder[], m:Message<true>) {
     if (m.content) {
         embeds[0].setDescription(m.content);
     }
+
     const firstURL = images.first()?.url;
     if (images.size > 1) {
         let first = true, count = 0;
