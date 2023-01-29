@@ -5,11 +5,11 @@
         "receiveModals": false,
         "replyOnError": true,
         "splitCustomId": false,
-        "useGuildCommands": false
+        "useGuildCommands": true
     },
     "colors": {
         "embed": "#2f3136",
-        "bot": "#5865f2"
+        "bot": "#0094c8"
     },
     "restVersion": "10"
 }
