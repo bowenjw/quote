@@ -27,8 +27,13 @@ export function jumpButton(url:string, locale:Locale, forum:boolean) {
 
 export async function getForumEmbeds(client:ExtendedClient, thread:PublicThreadChannel, message: Message<true>) {
     if (thread.parent?.type != ChannelType.GuildForum) return;
+    let authorName = message.member?.displayName,
+        authorAvatarURL = message.member?.displayAvatarURL({ forceStatic:true });
+    if (!authorName) { authorName = message.author.username; }
+    if (!authorAvatarURL) {authorAvatarURL = message.author.displayAvatarURL({ forceStatic:true }); }
+
     const embed = [new EmbedBuilder()
-        .setAuthor({ iconURL:message.member?.displayAvatarURL({ forceStatic:true }), name:`${message.member?.displayName}` })
+        .setAuthor({ iconURL:authorAvatarURL, name:authorName })
         .setTitle(thread.name)
         .setDescription(message.content || null)
         .setColor(client.config.colors.embed)
@@ -40,6 +45,7 @@ export async function getForumEmbeds(client:ExtendedClient, thread:PublicThreadC
         embed[0].setFields({ name: i18n(thread.guild.preferredLocale, 'forum-tags'), value: tags.slice(0, -2) });
     }
 
+    // console.log(embed);
     return addMediaToEmbeds(embed, message);
 }
 
