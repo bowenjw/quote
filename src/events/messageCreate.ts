@@ -15,7 +15,7 @@ const event: Event = {
             embeds: EmbedBuilder[] = [],
             render: EmbedBuilder[] | undefined,
             jumpRow: ActionRowBuilder<MessageActionRowComponentBuilder> | undefined,
-            linkedMessage: Message<true> | undefined;
+            linkedMessage: Message<true> | null = null;
         while ((match = messageReExp.exec(message.content)) != null) {
             // console.log(match);
             const linkedIds = match[0].split('discord.com/channels/')[1].split('/');
@@ -28,7 +28,7 @@ const event: Event = {
 
             if (channel.type == ChannelType.PublicThread && linkedIds.length == 2) {
 
-                linkedMessage = (await channel.messages.fetch({ limit:channel.messageCount ? channel.messageCount + 1 : 1, cache: false })).sort().first();
+                linkedMessage = await channel.fetchStarterMessage();
 
                 if (!linkedMessage) { continue; }
 
@@ -45,7 +45,7 @@ const event: Event = {
                 jumpRow = jumpButton(linkedMessage.url, linkedMessage.guild.preferredLocale, false);
             }
 
-            if (!linkedMessage || !jumpRow) { continue; }
+            if (linkedMessage != null || !jumpRow) { continue; }
             await message.reply({
                 embeds: embeds,
                 components: [jumpRow],
