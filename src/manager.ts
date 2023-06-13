@@ -1,10 +1,12 @@
-import { DiscordjsError, ShardingManagerOptions } from 'discord.js';
+import { DiscordjsError, Locale, ShardingManagerOptions } from 'discord.js';
 import { config } from 'dotenv';
-import ExtendedShardingManager from './classes/ShardingManager';
+import { join } from 'path';
+import { ShardingManager } from './Client';
+import { init } from './i18n';
 
 config();
 
-import './i18n';
+init(join(__dirname, '../locales'), { fallback: Locale.EnglishUS, hasGlobal: true });
 
 // TypeScript or JavaScript environment (thanks to https://github.com/stijnvdkolk)
 let tsNodeRun = false;
@@ -29,13 +31,13 @@ if (tsNodeRun) {
     options.execArgv = ['-r', 'ts-node/register'];
 }
 
-// Create your ShardingManager instance then starts shard(s)  and catches Token Error
-new ExtendedShardingManager(tsNodeRun ? './src/bot.ts' : './dist/bot.js', options)
+// Create your ShardingManager instance then starts shard(s) and catches Token Error
+new ShardingManager(tsNodeRun ? './src/bot.ts' : './dist/bot.js', options)
     .spawn()
     .catch((err:unknown) => {
         if (err instanceof DiscordjsError) {
-            if (err.code == 'TokenMissing') console.log(`\n[Error] ${err.name}: ${err.message} Did you create a .env file?\n`);
-            else if (err.code == 'TokenInvalid') console.log(`\n[Error] ${err.name}: ${err.message} Check your .env file\n`);
+            if (err.code == 'TokenMissing') console.warn(`\n[Error] ${err.name}: ${err.message} Did you create a .env file?\n`);
+            else if (err.code == 'TokenInvalid') console.warn(`\n[Error] ${err.name}: ${err.message} Check your .env file\n`);
             else throw err;
         }
         else {
