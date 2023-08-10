@@ -5,8 +5,8 @@
  */
 
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, MessageActionRowComponentBuilder } from 'discord.js';
-import { ChatInputCommand, ExtraColor } from '../Client';
-import { localization, t } from '../i18n';
+import { ChatInputCommand, ExtraColor } from '../../../Client';
+import { localization, t } from '../../../i18n';
 
 export const ns = 'info'; // Namespace for localization
 export default new ChatInputCommand()

@@ -4,7 +4,7 @@
  */
 
 import { EmbedBuilder } from 'discord.js';
-import { ChatInputCommand, ExtraColor } from '../Client';
+import { ChatInputCommand, ExtraColor } from '../../../Client';
 
 export default new ChatInputCommand()
     .setBuilder((builder) => builder

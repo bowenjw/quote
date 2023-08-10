@@ -33,8 +33,8 @@ const client = new Client({
 (async function start() {
     await client.init({
         eventPath: join(__dirname, 'events'),
-        commandPath: join(__dirname, 'commands'),
-        // contextMenuPath: join(__dirname, 'context_menus'),
+        commandPath: join(__dirname, 'commands', 'chat', 'builders'),
+		contextMenuPath: join(__dirname, 'commands', 'context_menus')
         // buttonPath: join(__dirname, 'interactions', 'buttons'),
         // selectMenuPath: join(__dirname, 'interactions', 'select_menus'),
         // modalPath: join(__dirname, 'interactions', 'modals'),

@@ -1,7 +1,7 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType, EmbedBuilder, GuildForumTagEmoji, Locale, Message, MessageActionRowComponentBuilder, PublicThreadChannel } from 'discord.js';
-import { ExtraColor } from '../Client';
-import { ns } from '../events/messageCreate';
-import { t } from '../i18n';
+import { ExtraColor } from '../../Client';
+import { ns } from '../../events/messageCreate';
+import { t } from '../../i18n';
 
 // Regular expression to match Discord message URLs
 export const messageReExp = /(https:\/\/)?[-a-zA-Z0-9@:%._\+~#=]{0,256}\.?discord\.com\/channels\/[0-9]{0,22}\/[0-9]{0,22}(\/[0-9]{0,22})?$/gim;

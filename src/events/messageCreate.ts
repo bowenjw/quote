@@ -13,7 +13,7 @@ import {
     PermissionsBitField
 } from 'discord.js';
 import { Event } from '../Client';
-import { getForumEmbeds, getMessageEmbeds, jumpButton, messageReExp } from '../features/message';
+import { getForumEmbeds, getMessageEmbeds, jumpButton, messageReExp } from '../util/quote';
 
 // Namespace for message-related keys
 export const ns = 'message';
