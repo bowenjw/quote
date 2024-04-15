@@ -1,49 +1,65 @@
-import { GatewayIntentBits as Intents, Locale, Partials } from 'discord.js';
-import { config } from 'dotenv';
-import { join } from 'path';
-import { Client } from './Client';
-import { init } from './i18n';
+import { GatewayIntentBits as Intents, Partials } from 'discord.js';
+import { Client } from './Classes';
+import * as commands from './commands';
+import * as events from './events';
 
-// Load .env file contents
-config();
+// import {
+//     buttons, modals, selectMenus
+// } from './interactions';
 
 // Load locales
-init(join(__dirname, '../locales'), { fallback: Locale.EnglishUS, hasGlobal: true });
 
 // Initialization (specify intents and partials)
 const client = new Client({
     intents: [
         Intents.Guilds,
         Intents.GuildMessages,
-        Intents.MessageContent,
+        Intents.MessageContent
     ],
     partials: [
         Partials.Message,
-        Partials.User,
+        Partials.Channel
     ],
     receiveMessageComponents: true,
     receiveModals: true,
     receiveAutocomplete: true,
     replyOnError: true,
+    // replyMessageOnError: 'message on comand error',
     splitCustomID: true,
     splitCustomIDOn: '_',
-    useGuildCommands: false,
+    useGuildCommands: false
 });
 
-(async function start() {
-    await client.init({
-        eventPath: join(__dirname, 'events'),
-        commandPath: join(__dirname, 'commands', 'chat', 'builders'),
-		contextMenuPath: join(__dirname, 'commands', 'context_menus')
-        // buttonPath: join(__dirname, 'interactions', 'buttons'),
-        // selectMenuPath: join(__dirname, 'interactions', 'select_menus'),
-        // modalPath: join(__dirname, 'interactions', 'modals'),
+// Load Events
+for (const event of Object.values(events)) {
+    client.events.add(event);
+}
+
+// Load commands 
+for (const command of Object.values(commands)) {
+    client.commands.add(command);
+}
+
+// // Load buttons
+// for (const button of Object.values(buttons)) {
+//     client.interactions.addButton(button);
+// }
+
+// // Load modals
+// for (const modal of Object.values(modals)) {
+//     client.interactions.addModal(modal);
+// }
+
+// // Load selectMenus
+// for (const selectMenu of Object.values(selectMenus)) {
+//     client.interactions.addSelectMenu(selectMenu);
+// }
+
+// Bot logins to Discord services
+client.login(process.env.TOKEN)
+    .then(() => {
+        // Skip if no-deployment flag is set, else deploys command
+        if (!process.argv.includes('--no-deployment')) {
+            client.commands.register();
+        }
     });
-
-    await client.login(process.env.TOKEN);
-
-    // Skip if no-deployment flag is set, else deploys commands
-    if (!process.argv.includes('--no-deployment')) {
-        await client.deploy(process.env.GUILDID);
-    }
-})();

@@ -1,7 +1,11 @@
-import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType, EmbedBuilder, GuildForumTagEmoji, Locale, Message, MessageActionRowComponentBuilder, PublicThreadChannel } from 'discord.js';
-import { ExtraColor } from '../../Client';
+import {
+    ActionRowBuilder, ButtonBuilder, ButtonStyle,
+    ChannelType, EmbedBuilder, GuildForumTagEmoji, Locale,
+    Message, MessageActionRowComponentBuilder, PublicThreadChannel
+} from 'discord.js';
+import { ExtraColor } from '../../Classes';
 import { ns } from '../../events/messageCreate';
-import { t } from '../../i18n';
+import { localize } from '../../i18n';
 
 // Regular expression to match Discord message URLs
 export const messageReExp = /(https:\/\/)?[-a-zA-Z0-9@:%._\+~#=]{0,256}\.?discord\.com\/channels\/[0-9]{0,22}\/[0-9]{0,22}(\/[0-9]{0,22})?$/gim;
@@ -44,7 +48,7 @@ export function jumpButton(url: string, locale: Locale, forum: boolean) {
         .addComponents(new ButtonBuilder()
             .setURL(url)
             .setStyle(ButtonStyle.Link)
-            .setLabel(t({ key: forum ? 'forum-jump' : 'message-jump', ns, locale })));
+            .setLabel(localize.t(forum ? 'forum-jump' : 'message-jump', ns, locale)));
 }
 
 /**
@@ -60,8 +64,12 @@ export async function getForumEmbeds(thread: PublicThreadChannel, message: Messa
     // Get the author name and avatar URL
     let authorName = message.member?.displayName;
     let authorAvatarURL = message.member?.displayAvatarURL({ forceStatic: true });
-    if (!authorName) { authorName = message.author.username; }
-    if (!authorAvatarURL) { authorAvatarURL = message.author.displayAvatarURL({ forceStatic: true }); }
+    if (!authorName) {
+        authorName = message.author.username; 
+    }
+    if (!authorAvatarURL) {
+        authorAvatarURL = message.author.displayAvatarURL({ forceStatic: true }); 
+    }
 
     // Create an embed for the forum thread
     const embed = [new EmbedBuilder()
@@ -76,11 +84,7 @@ export async function getForumEmbeds(thread: PublicThreadChannel, message: Messa
         let tags = '';
         thread.parent.availableTags.filter(tag => thread.appliedTags.includes(tag.id)).forEach(tag => tags += `${getEmoji(tag.emoji)} \`${tag.name}\`, `);
         embed[0].setFields({
-            name: t({
-                key: 'forum-tags',
-                ns,
-                locale: thread.guild.preferredLocale
-            }),
+            name: localize.t('forum-tags', ns, thread.guild.preferredLocale),
             value: tags.slice(0, -2)
         });
     }
@@ -97,7 +101,7 @@ export async function getForumEmbeds(thread: PublicThreadChannel, message: Messa
  */
 async function addMediaToEmbeds(embeds: EmbedBuilder[], m: Message<true>) {
     // Filter attachments to only include images
-    const images = m.attachments.filter((a) => a.contentType && ['image/png', 'image/jpeg', 'image/gif'].includes(a.contentType));
+    const images = m.attachments.filter((a) => a.contentType && [ 'image/png', 'image/jpeg', 'image/gif' ].includes(a.contentType));
 
     // Set the message content as the description of the first embed
     if (m.content) {

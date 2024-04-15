@@ -12,8 +12,10 @@ import {
     MessageActionRowComponentBuilder,
     PermissionsBitField
 } from 'discord.js';
-import { Event } from '../Client';
-import { getForumEmbeds, getMessageEmbeds, jumpButton, messageReExp } from '../util/quote';
+import { Event } from '../Classes';
+import {
+    getForumEmbeds, getMessageEmbeds, jumpButton, messageReExp
+} from '../fetures/quote';
 
 // Namespace for message-related keys
 export const ns = 'message';
@@ -23,7 +25,9 @@ export default new Event()
     .setOnce(false) // Specifies that the event can be triggered multiple times
     .setExecute(async (client, message: Message) => {
         // console.log(message);
-        if (!message.inGuild() || message.author == client.user) { return; } // If the message is not in a guild or sent by the bot itself, return
+        if (!message.inGuild() || message.author == client.user) {
+            return; 
+        } // If the message is not in a guild or sent by the bot itself, return
 
         let match: RegExpExecArray | null,
             embeds: EmbedBuilder[] = [],
@@ -36,41 +40,54 @@ export default new Event()
             // console.log(match);
             const linkedIds = match[0].split('discord.com/channels/')[1].split('/');
 
-            if (linkedIds[0] != message.guildId) { continue; } // If the linked guild ID doesn't match the current guild, skip to the next match
+            if (linkedIds[0] != message.guildId) {
+                continue; 
+            } // If the linked guild ID doesn't match the current guild, skip to the next match
 
             const channel = message.guild.channels.cache.find((_g, k) => k == linkedIds[1]);
 
-            if (!channel) { continue; } // If the channel corresponding to the linked channel ID is not found, skip to the next match
+            if (!channel) {
+                continue; 
+            } // If the channel corresponding to the linked channel ID is not found, skip to the next match
 
             if (channel.type == ChannelType.PublicThread && linkedIds.length == 2) {
                 linkedMessage = await channel.fetchStarterMessage() || undefined;
 
-                if (!linkedMessage) { continue; } // If the starter message in the thread is not found, skip to the next match
+                if (!linkedMessage) {
+                    continue; 
+                } // If the starter message in the thread is not found, skip to the next match
 
                 render = await getForumEmbeds(channel, linkedMessage);
 
-                if (render) { embeds = render; }
+                if (render) {
+                    embeds = render; 
+                }
                 jumpRow = jumpButton(linkedMessage.url, linkedMessage.guild.preferredLocale, true);
-            } else if (
+            }
+            else if (
                 (channel.type != ChannelType.GuildCategory && channel.type != ChannelType.GuildStageVoice) &&
                 (channel.permissionsFor(message.guild.roles.everyone).has(PermissionsBitField.Flags.ViewChannel) ||
                     channel.id == message.channelId)
             ) {
                 linkedMessage = await channel.messages.fetch(linkedIds[2]);
 
-                if (!linkedMessage) { continue; } // If the linked message is not found, skip to the next match
+                if (!linkedMessage) {
+                    continue; 
+                } // If the linked message is not found, skip to the next match
 
                 embeds = await getMessageEmbeds(linkedMessage);
                 jumpRow = jumpButton(linkedMessage.url, linkedMessage.guild.preferredLocale, false);
             }
 
-            if (!linkedMessage || !jumpRow) { continue; }
+            if (!linkedMessage || !jumpRow) {
+                continue; 
+            }
 
             await message
                 .reply({
                     embeds: embeds,
                     components: [jumpRow],
-                    allowedMentions: { repliedUser: false },
+                    allowedMentions: { repliedUser: false }
                 })
                 .catch(console.log);
         }

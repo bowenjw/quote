@@ -1,36 +1,38 @@
 {
-  "name": "typescript-discord-bot",
+  "name": "quote",
   "version": "2.0.0",
-  "description": "A TypeScript Discord bot template",
+  "description": "A Discord bot which is embeds quoted messages",
   "main": "dist/bot.js",
+  "type": "commonjs",
   "scripts": {
     "prestart": "npm run build",
-    "start": "node ./dist/bot.js",
+    "start": "node --env-file=.env ./dist/bot.js",
     "dev": "nodemon src/bot.ts",
     "build": "tsc --project tsconfig.json"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ppauel/typescript-discord-bot.git"
+    "url": "git+https://github.com/bowenjw/quote.git"
   },
-  "author": "pauel",
+  "author": "John William Bowen",
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/ppauel/typescript-discord-bot/issues"
+    "url": "https://github.com/bowenjw/quote/issues"
   },
-  "homepage": "https://github.com/ppauel/typescript-discord-bot#readme",
+  "homepage": "https://github.com/bowenjw/quote#readme",
   "dependencies": {
     "@fluent/bundle": "^0.18.0",
-    "discord.js": "^14.12.1",
-    "dotenv": "^16.3.1"
+    "discord.js": "^14.12.1"
   },
   "devDependencies": {
-    "@types/node": "^20.4.9",
-    "@typescript-eslint/eslint-plugin": "^6.3.0",
-    "@typescript-eslint/parser": "^6.3.0",
-    "eslint": "^8.46.0",
-    "nodemon": "^3.0.1",
-    "ts-node": "^10.9.1",
-    "typescript": "^5.1.6"
+    "@eslint/eslintrc": "^3.0.2",
+    "@stylistic/eslint-plugin": "^1.7.0",
+    "@types/node": "^20.12.7",
+    "@typescript-eslint/eslint-plugin": "^7.6.0",
+    "@typescript-eslint/parser": "^7.6.0",
+    "eslint": "^8.57.0",
+    "nodemon": "^3.1.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.4.5"
   }
 }
