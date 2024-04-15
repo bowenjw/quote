@@ -3,7 +3,7 @@
   "version": "2.0.0",
   "description": "A Discord bot which is embeds quoted messages",
   "main": "dist/bot.js",
-  "type": "commonjs",
+  "type": "module",
   "scripts": {
     "prestart": "npm run build",
     "start": "node --env-file=.env ./dist/bot.js",

@@ -1,1 +1,2 @@
-export { getForumEmbeds, getMessageEmbeds, jumpButton, messageReExp } from './message';
+export { getForumEmbeds, getMessageEmbeds, jumpButton, messageReExp } from './message.js';
+

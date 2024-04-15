@@ -12,10 +12,10 @@ import {
     MessageActionRowComponentBuilder,
     PermissionsBitField
 } from 'discord.js';
-import { Event } from '../Classes';
+import { Event } from '../Classes/index.js';
 import {
     getForumEmbeds, getMessageEmbeds, jumpButton, messageReExp
-} from '../fetures/quote';
+} from '../fetures/quote/index.js';
 
 // Namespace for message-related keys
 export const ns = 'message';
@@ -23,9 +23,8 @@ export const ns = 'message';
 export default new Event()
     .setName(Events.MessageCreate) // Sets the name of the event to 'messageCreate'
     .setOnce(false) // Specifies that the event can be triggered multiple times
-    .setExecute(async (client, message: Message) => {
-        // console.log(message);
-        if (!message.inGuild() || message.author == client.user) {
+    .setExecute(async (message: Message) => {
+        if (!message.inGuild() || message.author == message.client.user) {
             return; 
         } // If the message is not in a guild or sent by the bot itself, return
 

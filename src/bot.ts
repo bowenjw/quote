@@ -1,7 +1,7 @@
 import { GatewayIntentBits as Intents, Partials } from 'discord.js';
-import { Client } from './Classes';
-import * as commands from './commands';
-import * as events from './events';
+import { Client } from './Classes/index.js';
+import * as commands from './commands/index.js';
+import * as events from './events/index.js';
 
 // import {
 //     buttons, modals, selectMenus
