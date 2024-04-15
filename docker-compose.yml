@@ -2,7 +2,7 @@ version: '3.4'
 
 services:
   bot:
-    image: spike
+    image: quote
     build:
       context: ./
       dockerfile: ./Dockerfile
