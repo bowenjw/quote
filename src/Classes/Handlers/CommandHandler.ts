@@ -4,6 +4,7 @@ import {
     REST,
     RESTPostAPIChatInputApplicationCommandsJSONBody,
     RESTPostAPIContextMenuApplicationCommandsJSONBody,
+    Routes,
     Snowflake
 } from 'discord.js';
 import assert from 'node:assert/strict';
@@ -151,11 +152,26 @@ export class CommandHandler {
             });
         });
         // Deploys commands buy guild
+        await this.deregisterGuildCommands('1040335232085262346');
         for (const [ guildIds, json ] of guildCommandData) {
             await this.client.application.commands.set(json, guildIds);
         }
         console.log(`Deployed commands to ${guildCommandData.size} guilds`);
         console.log('Commands registered');
+    }
+    async deregisterGuildCommands(guildId?: string) {
+        if (guildId) {
+            await this.rest.put(Routes.applicationGuildCommands(this.client.user.id, guildId), { body: [] })
+                .then(() => console.log(`Successfully deleted all guild commands in ${guildId}.`))
+                .catch(console.error);
+        }
+        else {
+            for ([guildId] of await (this.client.guilds.fetch())) {
+                await this.rest.put(Routes.applicationGuildCommands(this.client.user.id, guildId), { body: [] })
+                    .then(() => console.log(`Successfully deleted all guild commands in ${guildId}.`))
+                    .catch(console.error);
+            }
+        }
     }
 
     runChatCommand(interaction: ChatInputCommandInteraction) {
