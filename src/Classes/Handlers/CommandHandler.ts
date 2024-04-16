@@ -152,7 +152,6 @@ export class CommandHandler {
             });
         });
         // Deploys commands buy guild
-        await this.deregisterGuildCommands('1040335232085262346');
         for (const [ guildIds, json ] of guildCommandData) {
             await this.client.application.commands.set(json, guildIds);
         }
@@ -160,18 +159,24 @@ export class CommandHandler {
         console.log('Commands registered');
     }
     async deregisterGuildCommands(guildId?: string) {
-        if (guildId) {
-            await this.rest.put(Routes.applicationGuildCommands(this.client.user.id, guildId), { body: [] })
-                .then(() => console.log(`Successfully deleted all guild commands in ${guildId}.`))
-                .catch(console.error);
-        }
-        else {
-            for ([guildId] of await (this.client.guilds.fetch())) {
+        try {
+            if (guildId) {
                 await this.rest.put(Routes.applicationGuildCommands(this.client.user.id, guildId), { body: [] })
                     .then(() => console.log(`Successfully deleted all guild commands in ${guildId}.`))
                     .catch(console.error);
             }
+            else {
+                for ([guildId] of await (this.client.guilds.fetch())) {
+                    await this.rest.put(Routes.applicationGuildCommands(this.client.user.id, guildId), { body: [] })
+                        .catch(console.error);
+                }
+                console.log(`Successfully deleted all guild commands.`);
+            }
         }
+        catch (error) {
+            console.error(error);
+        }
+        
     }
 
     runChatCommand(interaction: ChatInputCommandInteraction) {
