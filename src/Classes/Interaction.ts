@@ -19,12 +19,15 @@ export class Interaction<E extends DiscordInteraction> {
         this._customIdPefix = id;
     }
 
+    // eslint-disable-next-line jsdoc/require-returns
     /**
      * @deprecated Use `customId`
      */
     get name() {
         return this._customIdPefix;
     }
+
+    // eslint-disable-next-line jsdoc/require-returns
     /**
      * @deprecated Use `run`
      */

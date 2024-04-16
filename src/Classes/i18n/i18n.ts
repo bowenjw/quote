@@ -28,9 +28,11 @@ export class i18n {
     private locales = new Collection<Locale, LocaleBundle>();
 
     constructor(options?: i18nOptions) {
-        const { fallbackLocale, globalResource } = options || { fallbackLocale: null, globalResource: null };
-        if (fallbackLocale) this._fallbackLocale = fallbackLocale;
-        if (globalResource) this.global = globalResource;
+        if (options) {
+            if (options.fallbackLocale) this._fallbackLocale = options.fallbackLocale;
+            if (options.globalResource) this.global = options.globalResource;
+        }
+        
     }
 
     get fallbacklLocale() {
@@ -82,7 +84,7 @@ export class i18n {
 
         // Adds locale to  collection
         this.locales.set(locale, local);
-        return this;
+        return this as Omit<i18n, 'setGlobalResource'>;
     }
 
     /**
