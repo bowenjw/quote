@@ -1,10 +1,26 @@
-FROM node:lts-Iron
-RUN mkdir -p /usr/src/bot
-WORKDIR /usr/src/bot
-COPY ["package.json", "package-lock.json*", "npm-shrinkwrap.json*", "./"]
-RUN npm ci --production --silent && mv node_modules ../
-COPY ./ /usr/src/bot
+FROM node:lts-iron AS builder
+WORKDIR /usr/bot
+
+COPY package.json .
+COPY package-lock.json .
+
+RUN npm ci 
+
+COPY . .
+
 RUN npm run build
-RUN chown -R node /usr/src/bot
+
+FROM node:lts-iron AS runner
+WORKDIR /usr/bot
+
+COPY package.json .
+COPY package-lock.json .
+COPY ./locales ./locales
+
+RUN npm ci --production
+
+COPY --from=builder /usr/bot/dist/ ./dist
+
 USER node
-CMD ["node",".", "--no-deployment"]
+
+CMD ["npm", "run", "prod"]
