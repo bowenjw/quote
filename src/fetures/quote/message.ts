@@ -45,7 +45,7 @@ function getEmbed(m: Message<true>) {
             let tags = '';
             channel.parent.availableTags.filter(tag => 
                 channel.appliedTags.includes(tag.id))
-                .forEach(tag => tags += `${getStringFromTagEmoji(tag.emoji)} \`${tag.name}\`, `);
+                .forEach(tag => tags += `\`${getStringFromTagEmoji(tag.emoji)} ${tag.name}\`, `);
             embed.setFields({
                 name: localize.t('forum-tags', ns, guild.preferredLocale),
                 value: tags.slice(0, -2)
