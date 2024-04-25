@@ -24,7 +24,7 @@ export { getEmbed, getJumpButtonRow };
  */
 function getEmbed(m: Message<true>) {
     const {
-        member, author, createdAt, client, guild, channel
+        member, author, createdAt, guild, channel
     } = m;
 
     // Create an array to store the EmbedBuilder objects
@@ -35,7 +35,7 @@ function getEmbed(m: Message<true>) {
         })
         .setColor(quoteBlue)
         .setFooter({
-            iconURL: client.user.displayAvatarURL(),
+            // iconURL: client.user.displayAvatarURL(),
             text: localize.t('embed-footer', ns, guild.preferredLocale)
         });
 

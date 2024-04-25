@@ -1,6 +1,6 @@
 {
   "name": "quote",
-  "version": "2.0.0",
+  "version": "2.1.1",
   "description": "A Discord bot which is embeds quoted messages",
   "main": "dist/bot.js",
   "type": "module",
