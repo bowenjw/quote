@@ -17,7 +17,7 @@ COPY package.json .
 COPY package-lock.json .
 COPY ./locales ./locales
 
-RUN npm ci --production
+RUN npm ci --omit=dev
 
 COPY --from=builder /usr/bot/dist/ ./dist
 
