@@ -24,7 +24,7 @@ const client: Client = new Client({
     ],
     makeCache: Options.cacheWithLimits({
         ...Options.DefaultMakeCacheSettings,
-        GuildMessageManager: {
+        MessageManager: {
             maxSize: 1023,
             keepOverLimit: message => message.author.id === client.user.id
         },
