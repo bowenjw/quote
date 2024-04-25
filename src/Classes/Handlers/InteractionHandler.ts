@@ -52,7 +52,10 @@ export class InteractionHandler {
 
     runButton(interaction: ButtonInteraction) {
         const interactionName = this.client.splitCustomIDOn ? interaction.customId.split(this.client.splitCustomIDOn)[0] : interaction.customId;
-        return this.buttons.get(interactionName).execute(interaction);
+        const interactionObj = this._buttons.get(interactionName);
+        if (interactionObj) {
+            return interactionObj.run(interaction);
+        }
     }
 
     addModal(interaction: Interaction<ModalSubmitInteraction>) {
@@ -67,7 +70,10 @@ export class InteractionHandler {
 
     runModal(interaction: ModalSubmitInteraction) {
         const interactionName = this.client.splitCustomIDOn ? interaction.customId.split(this.client.splitCustomIDOn)[0] : interaction.customId;
-        return this._modals.get(interactionName).execute(interaction);
+        const interactionObj = this._modals.get(interactionName);
+        if (interactionObj) {
+            return interactionObj.run(interaction);
+        }
     }
 
     addSelectMenu(interaction: Interaction<AnySelectMenuInteraction>) {
@@ -82,7 +88,10 @@ export class InteractionHandler {
 
     runSelectMenus(interaction: AnySelectMenuInteraction) {
         const interactionName = this.client.splitCustomIDOn ? interaction.customId.split(this.client.splitCustomIDOn)[0] : interaction.customId;
-        return this._selectMenus.get(interactionName).execute(interaction);
+        const interactionObj = this._selectMenus.get(interactionName);
+        if (interactionObj) {
+            return interactionObj.run(interaction);
+        }
     }
 
     constructor(client: Client) {

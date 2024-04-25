@@ -44,7 +44,8 @@ export class i18n {
      * @returns LocaleBundle for the fall back locale
      */
     getFallbackLocale() {
-        return this.getLocale(this._fallbackLocale);
+        if (this._fallbackLocale) return this.getLocale(this._fallbackLocale);
+        else return undefined;
     }
 
     /**
@@ -104,7 +105,7 @@ export class i18n {
      */
     getLocale(locale:Locale) {
         const hasLocale = this.locales.has(locale);
-        const hasFallbackLocale = this.locales.has(this._fallbackLocale);
+        const hasFallbackLocale = this._fallbackLocale ? true : false;
         let returnLocale:Locale;
 
         // Return requested locale
@@ -141,7 +142,14 @@ export class i18n {
      * @returns The traslated and formated string
      */
     t(key:string, bundleName:string, locale:Locale, options?: fluentVariables) {
-        return this.getLocale(locale).t(key, bundleName, options);
+        const returnLocale = this.getLocale(locale);
+        if (returnLocale) {
+            return returnLocale.t(key, bundleName, options);
+        }
+        else {
+            return '';
+        }
+        
     }
 
     /**

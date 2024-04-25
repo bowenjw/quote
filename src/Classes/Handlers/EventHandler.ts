@@ -17,10 +17,14 @@ export class EventHandler {
      * @param event event to add to handler
      */
     add(event: Event) {
-        this.validateEvent(event);
-        if (event.once) this.client.once(event.name, event.execute);
-        else this.client.on(event.name, event.execute);
-        this.events.set(event.name, event);
+        if (event.name !== undefined && event.execute !== undefined) {
+            if (event.once) this.client.once(event.name, event.execute);
+            else this.client.on(event.name, event.execute);
+            this.events.set(event.name, event);
+        }
+        else {
+            throw new Error('Event missing name or execute function');
+        }
     }
 
     get size() {

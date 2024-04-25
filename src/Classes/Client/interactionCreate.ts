@@ -83,7 +83,7 @@ async function onInteractionCreate(interaction: Interaction) {
         }
         else {
             // If the interaction is not repliable, simply log the error
-            client.emit(Events.Error, error);
+            throw error;
         }
     }
 }

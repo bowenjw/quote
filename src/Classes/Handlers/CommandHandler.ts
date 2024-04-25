@@ -60,7 +60,12 @@ export class CommandHandler {
             this.validateAplicationCommand(command, type);
         }
         catch (error) {
-            this.client.emit(Events.Error, error);
+            if (error instanceof Error) {
+                this.client.emit(Events.Error, error);
+            }
+            else {
+                throw error;
+            }
         }
 		
         switch (type) {
@@ -156,8 +161,9 @@ export class CommandHandler {
         this.chatCommands.filter((f) => f.isGlobal === false).map((m) => {
             const json = m.toJSON();
             m.guildIds.forEach((guildId) => {
-                if (guildCommandData.has(guildId)) {
-                    guildCommandData.get(guildId).concat(json);
+                const guild = guildCommandData.get(guildId);
+                if (guildCommandData.has(guildId) && guild != undefined) {
+                    guild.concat(json);
                 }
                 
                 else {
@@ -171,8 +177,9 @@ export class CommandHandler {
         this._userContextMenus.filter((f) => f.isGlobal === false).map((m) => {
             const json = m.toJSON();
             m.guildIds.forEach((guildId) => {
-                if (guildCommandData.has(guildId)) {
-                    guildCommandData.get(guildId).concat(json);
+                const guild = guildCommandData.get(guildId);
+                if (guildCommandData.has(guildId) && guild != undefined) {
+                    guild.concat(json);
                 }
                 
                 else {
@@ -185,8 +192,9 @@ export class CommandHandler {
         this._messageContextMenus.filter((f) => f.isGlobal === false).map((m) => {
             const json = m.toJSON();
             m.guildIds.forEach((guildId) => {
-                if (guildCommandData.has(guildId)) {
-                    guildCommandData.get(guildId).concat(json);
+                const guild = guildCommandData.get(guildId);
+                if (guildCommandData.has(guildId) && guild != undefined) {
+                    guild.concat(json);
                 }
                 
                 else {
@@ -225,7 +233,10 @@ export class CommandHandler {
             }
         }
         catch (error) {
-            this.client.emit(Events.Error, error);
+            if (error instanceof Error) {
+                this.client.emit(Events.Error, error);
+            }
+            throw error;
         }
         
     }
@@ -236,7 +247,10 @@ export class CommandHandler {
      * @returns The function for the interaction
      */
     runChatCommand(interaction: ChatInputCommandInteraction) {
-        return this.chatCommands.get(interaction.commandName).execute(interaction);
+        const commandObj = this.chatCommands.get(interaction.commandName);
+        if (commandObj) {
+            return commandObj.execute(interaction);
+        }
     }
 
     /**
@@ -245,7 +259,10 @@ export class CommandHandler {
      * @returns The function for the interaction
      */
     runAutocomplete(interaction: AutocompleteInteraction) {
-        return this.chatCommands.get(interaction.commandName).autocomplete(interaction);
+        const commandObj = this.chatCommands.get(interaction.commandName);
+        if (commandObj && commandObj.autocomplete) {
+            return commandObj.autocomplete(interaction);
+        }
     }
 
     /**
@@ -254,7 +271,10 @@ export class CommandHandler {
      * @returns The function for the interaction
      */
     runUserContextMenus(interaction: ContextMenuCommandInteraction) {
-        return this._userContextMenus.get(interaction.commandName).execute(interaction);
+        const commandObj = this._userContextMenus.get(interaction.commandName);
+        if (commandObj) {
+            return commandObj.execute(interaction);
+        }
     }
 
     /**
@@ -263,7 +283,10 @@ export class CommandHandler {
      * @returns The function for the interaction
      */
     runMessageContextMenus(interaction: ContextMenuCommandInteraction) {
-        return this._messageContextMenus.get(interaction.commandName).execute(interaction);
+        const commandObj = this._messageContextMenus.get(interaction.commandName);
+        if (commandObj) {
+            return commandObj.execute(interaction);
+        }
     }
     /**
      * create a command handler

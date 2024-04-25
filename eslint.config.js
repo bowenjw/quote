@@ -16,8 +16,8 @@ export default [
     }),
     ...compat.extends('plugin:@typescript-eslint/recommended'),
     {
-        files: [ 'src/**/*.ts', 'src/**/*.js', 'eslint.config.mjs' ],
-        ignores: ['**/dist/*'],
+        files: [ 'src/**/*.ts', 'src/**/*.js', 'eslint.config.js' ],
+        ignores: ['**/dist/**/*, node_modules/**/*'],
         languageOptions: {
             parser: tsParser,
             parserOptions: {

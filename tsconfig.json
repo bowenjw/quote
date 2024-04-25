@@ -19,12 +19,12 @@
         "resolveJsonModule": true,
         "skipLibCheck": true,
         "sourceMap": true,
-        "strict": false,
+        "strict": true,
         "strictPropertyInitialization": false,
     },
     "include": [
         "src/**/*",
-        "eslint.config.mjs"
+        "eslint.config.js"
     ],
     "exclude": [
         "node_modules",

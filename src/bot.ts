@@ -25,9 +25,7 @@ const client = new Client({
     receiveAutocomplete: true,
     replyOnError: true,
     // replyMessageOnError: 'message on comand error',
-    splitCustomID: true,
-    splitCustomIDOn: '_',
-    useGuildCommands: false
+    splitCustomIDOn: '_'
 });
 
 // Load Events

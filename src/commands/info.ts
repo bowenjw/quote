@@ -7,7 +7,8 @@
 import {
     ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, MessageActionRowComponentBuilder
 } from 'discord.js';
-import { ChatInputCommand, ExtraColor } from '../Classes/index.js';
+import { ChatInputCommand } from '../Classes/index.js';
+import { quoteBlue } from '../fetures/quote/types.js';
 import { localize } from '../i18n.js';
 
 export const ns = 'info'; // Namespace for localization
@@ -21,7 +22,13 @@ export default new ChatInputCommand()
         .setDMPermission(true) // Sets the command to be available in DMs
     )
     .setExecute(async (interaction) => {
-        const locale = !interaction.channel.isDMBased() ? interaction.guildLocale : interaction.locale; // Determines the locale based on the channel (guild or DM)
+        
+        // Determines the locale based on the channel (guild or DM)
+        let locale = interaction.locale;
+        if (interaction.inGuild()) {
+            locale = interaction.guildLocale;
+        }
+
         const { client } = interaction;
         const embed = new EmbedBuilder()
             .setTitle(`${client.user?.username}`) // Sets the title of the embed as the bot's username
@@ -31,7 +38,7 @@ export default new ChatInputCommand()
                     name: localize.t('info-programlang', ns, locale), value: `Node.Js ${process.version}`, inline: true 
                 } // Adds a field for the programming language used by the bot (Node.js)
             )
-            .setColor(ExtraColor.EmbedGray); // Sets the color of the embed
+            .setColor(quoteBlue); // Sets the color of the embed
 
         const row = new ActionRowBuilder<MessageActionRowComponentBuilder>()
             .addComponents(

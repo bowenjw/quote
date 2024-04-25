@@ -5,3 +5,6 @@ message-jump = Jump to Message
 forum-jump = Jump to Forum
 forum-tags = Tags
 forum-reactions = Reactions
+
+## embed
+embed-footer = Powered by Quote

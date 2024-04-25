@@ -66,57 +66,26 @@ export class LocaleBundle {
      * @returns Fluent message
      */
     private getMessageBundle(key:string, bundleName:string): { bundle: FluentBundle, message: Message } {
-        let bundle: FluentBundle | undefined;
 
         // Checks for the bundle with the provided name
-        if (this.has(bundleName)) {
-            bundle = this.get(bundleName);
-            if (bundle.hasMessage(key)) {
-                return {
-                    bundle,
-                    message: bundle.getMessage(key)
-                };
-            }
-            
-        }
-
+        let result = this.getMessage(key, bundleName);
+        if (result) return result;
+        
         // Checks comman file of this Locale
-        if (this.has(common)) {
-            bundle = this.get(common);
-            if (bundle.hasMessage(key)) {
-                return {
-                    bundle,
-                    message: bundle.getMessage(key)
-                };
-            }
-            
-        }
+        result = this.getMessage(key, common);
+        if (result) return result;
 
         const fallback = this.i18n.getFallbackLocale();
 
-        // Checks if the fallback has a bundle of the fallback locale
-        if (fallback.has(bundleName)) {
-            bundle = fallback.get(bundleName);
-            if (bundle.hasMessage(key)) {
-                return {
-                    bundle,
-                    message: bundle.getMessage(key)
-                };
-            }
-            
-        }
+        if (!fallback) throw new Error(`${key} not found`);
 
         // Checks fallback common file
-        if (fallback.has(common)) {
-            bundle = fallback.get(common);
-            if (bundle.hasMessage(key)) {
-                return {
-                    bundle,
-                    message: bundle.getMessage(key)
-                };
-            }
-            
-        }
+        result = fallback.getMessage(key, bundleName);
+        if (result) return result;
+        
+        // Checks comman file of this fallback Locale
+        result = fallback.getMessage(key, common);
+        if (result) return result;
         throw Error(`${key} not found in common in fallback locale`);
     }
 
@@ -149,11 +118,12 @@ export class LocaleBundle {
 
         // finds the message and retuens it with the budle where it was found
         const { bundle, message } = this.getMessageBundle(key, bundleName);
-
+        const pattern = message.value;
+        if (pattern == null) throw new Error(`i18n - Errors with ${key}`);
         const errors: Error[] = [];
 
         // appliy formating
-        const res = bundle.formatPattern(message.value, options, errors);
+        const res = bundle.formatPattern(pattern, options, errors);
 
         // Returns if any errors occured
         if (errors.length) {
@@ -161,5 +131,18 @@ export class LocaleBundle {
         }
         
         return res;
+    }
+
+    private getMessage(key:string, bundleN: string) {
+        const bundle = this.get(bundleN);
+        if (bundle) {
+            const message = bundle.getMessage(key);
+            if (message) {
+                return {
+                    bundle,
+                    message 
+                };
+            }
+        }
     }
 }

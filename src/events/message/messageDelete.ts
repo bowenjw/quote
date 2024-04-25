@@ -4,7 +4,7 @@
  */
 
 import { Events, Message } from 'discord.js';
-import { Event } from '../Classes/index.js';
+import { Event } from '../../Classes/index.js';
 
 export default new Event()
     .setName(Events.MessageDelete) // Sets the name of the event to 'messageDelete'

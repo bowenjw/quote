@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { ClientEvents as DiscordClientEvents } from 'discord.js';
+import { Awaitable, ClientEvents as DiscordClientEvents } from 'discord.js';
 
 /**
  * Event Class
@@ -12,7 +12,7 @@ export class Event {
     private _once: boolean;
 
     // Method to be run when the event occurs
-    private _execute?: (...args: any[]) => Promise<void> | void;
+    private _execute?: (...args: any[]) => Awaitable<void>;
 
     get name() {
         return this._name;
