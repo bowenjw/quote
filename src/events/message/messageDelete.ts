@@ -10,12 +10,14 @@ export default new Event()
     .setName(Events.MessageDelete) // Sets the name of the event to 'messageDelete'
     .setOnce(false) // Specifies that the event can be triggered multiple times
     .setExecute(async (message: Message) => {
+        // If the message is not in a guild, return
         if (!message.inGuild()) {
             return; 
-        } // If the message is not in a guild, return
+        }
+        // console.log(message.deletable);
         // Find and delete all messages sent by the bot that reference the deleted message
-        message.channel.messages
-            .valueOf()
-            .filter((m) => m.reference?.messageId == message.id && m.author == m.client.user)
-            .forEach((m) => m.delete());
+        const messages = await message.channel.messages.fetch();
+        const toBeDeleted = messages.filter((m) => m.reference?.messageId == message.id && m.author == m.client.user);
+        // console.log(toBeDeleted);
+        toBeDeleted.forEach(async (m) => (await m.fetch(true)).delete());
     });
