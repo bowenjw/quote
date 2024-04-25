@@ -1,4 +1,6 @@
-import { GatewayIntentBits as Intents, Partials } from 'discord.js';
+import {
+    GatewayIntentBits as Intents, Options, Partials
+} from 'discord.js';
 import { Client } from './Classes/index.js';
 import * as commands from './commands/index.js';
 import * as events from './events/index.js';
@@ -10,7 +12,7 @@ import * as events from './events/index.js';
 // Load locales
 
 // Initialization (specify intents and partials)
-const client = new Client({
+const client: Client = new Client({
     intents: [
         Intents.Guilds,
         Intents.GuildMessages,
@@ -20,6 +22,18 @@ const client = new Client({
         Partials.Message,
         Partials.Channel
     ],
+    makeCache: Options.cacheWithLimits({
+        ...Options.DefaultMakeCacheSettings,
+        GuildMessageManager: {
+            maxSize: 1023,
+            keepOverLimit: message => message.author.id === client.user.id
+        },
+        UserManager: {
+            maxSize: 1023,
+            keepOverLimit: user => user.id === client.user?.id
+        }
+
+    }),
     receiveMessageComponents: true,
     receiveModals: true,
     receiveAutocomplete: true,
