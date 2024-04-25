@@ -71,7 +71,9 @@ function getEmbed(m: Message<true>) {
 async function addMediaToEmbed(embed: EmbedBuilder, m: Message<true>) {
     const embeds = [embed];
 
-    const { attachments, content } = m;
+    const {
+        attachments, content, url 
+    } = m;
     // Filter attachments to only include images
     // m.client.emit(Events.Debug, m.attachments.toJSON().toString());
     const images = attachments.filter((a) => 
@@ -92,10 +94,10 @@ async function addMediaToEmbed(embed: EmbedBuilder, m: Message<true>) {
         images.forEach(a => {
             if (first && firstURL) {
                 first = false;
-                embeds[0].setURL('https://example.com/').setImage(firstURL);
+                embeds[0].setURL(url).setImage(firstURL);
             }
             else {
-                embeds.push(new EmbedBuilder().setURL('https://example.com/').setImage(a.url));
+                embeds.push(new EmbedBuilder().setURL(url).setImage(a.url));
                 if (count == 3) return;
             }
             count++;
