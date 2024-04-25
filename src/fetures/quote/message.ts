@@ -130,7 +130,11 @@ function getJumpButtonRow(url: string, locale: Locale, forum: boolean) {
         .addComponents(new ButtonBuilder()
             .setURL(url)
             .setStyle(ButtonStyle.Link)
-            .setLabel(localize.t(forum ? 'forum-jump' : 'message-jump', ns, locale)));
+            .setLabel(localize.t(forum ? 'forum-jump' : 'message-jump', ns, locale)))
+        .addComponents(new ButtonBuilder()
+            .setURL('discord://discord.com/api/oauth2/authorize?client_id=1065105541313077458&permissions=292057860096&scope=bot')
+            .setStyle(ButtonStyle.Link)
+            .setLabel(localize.t('info-invite', 'info', locale)));
 }
 
 /**
