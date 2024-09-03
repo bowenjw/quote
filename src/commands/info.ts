@@ -7,9 +7,9 @@
 import {
     ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, MessageActionRowComponentBuilder
 } from 'discord.js';
+import { localize } from '../bot.js';
 import { ChatInputCommand } from '../Classes/index.js';
-import { quoteBlue } from '../fetures/quote/types.js';
-import { localize } from '../i18n.js';
+import { quoteBlue } from '../features/quote/types.js';
 
 export const ns = 'info'; // Namespace for localization
 

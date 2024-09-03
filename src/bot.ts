@@ -1,7 +1,9 @@
 import {
-    GatewayIntentBits as Intents, Options, Partials
+    GatewayIntentBits as Intents,
+    Locale,
+    Options, Partials
 } from 'discord.js';
-import { Client } from './Classes/index.js';
+import { Client, i18n } from './Classes/index.js';
 import * as commands from './commands/index.js';
 import * as events from './events/index.js';
 
@@ -38,8 +40,9 @@ const client: Client = new Client({
     receiveModals: true,
     receiveAutocomplete: true,
     replyOnError: true,
-    // replyMessageOnError: 'message on comand error',
-    splitCustomIDOn: '_'
+    // replyMessageOnError: 'message on command error',
+    splitCustomIDOn: '_',
+    useDefaultInteractionEvent: false
 });
 
 // Load Events
@@ -75,3 +78,9 @@ client.login(process.env.TOKEN)
             client.commands.register();
         }
     });
+
+
+export const localize = new i18n()
+    .setGlobalResource('./locales')
+    .setLocale('./locales/en-US', Locale.EnglishUS)
+    .setFallbackLocale(Locale.EnglishUS);

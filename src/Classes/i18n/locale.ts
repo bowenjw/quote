@@ -35,7 +35,7 @@ export class LocaleBundle {
     constructor(i18n: i18n, locale:Locale) {
         this.locale = locale;
         this.i18n = i18n;
-        if (this.locale === i18n.fallbacklLocale) this.isFallback = true;
+        if (this.locale === i18n.fallbackLocale) this.isFallback = true;
     }
 
     /**
@@ -50,7 +50,7 @@ export class LocaleBundle {
     }
 
     /**
-     * Add a fluent bundle as a comman bundle
+     * Add a fluent bundle as a common bundle
      * @param bundle The bundle you wish to add
      * @returns The LocaleBundle
      */
@@ -62,7 +62,7 @@ export class LocaleBundle {
     /**
      * get a message from  bundle
      * @param key the key of the message
-     * @param bundleName The name of the budle where the message should be retreved from
+     * @param bundleName The name of the bundle where the message should be retrieved from
      * @returns Fluent message
      */
     private getMessageBundle(key:string, bundleName:string): { bundle: FluentBundle, message: Message } {
@@ -71,7 +71,7 @@ export class LocaleBundle {
         let result = this.getMessage(key, bundleName);
         if (result) return result;
         
-        // Checks comman file of this Locale
+        // Checks common file of this Locale
         result = this.getMessage(key, common);
         if (result) return result;
 
@@ -83,7 +83,7 @@ export class LocaleBundle {
         result = fallback.getMessage(key, bundleName);
         if (result) return result;
         
-        // Checks comman file of this fallback Locale
+        // Checks common file of this fallback Locale
         result = fallback.getMessage(key, common);
         if (result) return result;
         throw Error(`${key} not found in common in fallback locale`);
@@ -108,24 +108,24 @@ export class LocaleBundle {
     }
 
     /**
-     * Resove bundle key and variables
-     * @param key key of message to be resoved
-     * @param bundleName name of the bendle wich to pull from
-     * @param options veriables to be resoved
+     * Resolve bundle key and variables
+     * @param key key of message to be resolved
+     * @param bundleName name of the bundle which to pull from
+     * @param options variables to be resolved
      * @returns the resolved message as a string
      */
     t(key:string, bundleName:string, options?: fluentVariables) {
 
-        // finds the message and retuens it with the budle where it was found
+        // finds the message and returns it with the bundle where it was found
         const { bundle, message } = this.getMessageBundle(key, bundleName);
         const pattern = message.value;
         if (pattern == null) throw new Error(`i18n - Errors with ${key}`);
         const errors: Error[] = [];
 
-        // appliy formating
+        // apply formatting
         const res = bundle.formatPattern(pattern, options, errors);
 
-        // Returns if any errors occured
+        // Returns if any errors occurred
         if (errors.length) {
             throw Error(`i18n - Errors with ${key}`, { cause: errors });
         }

@@ -9,8 +9,8 @@ import {
     Message,
     MessageActionRowComponentBuilder
 } from 'discord.js';
+import { localize } from '../../bot.js';
 import { ns } from '../../events/message/messageCreate.js';
-import { localize } from '../../i18n.js';
 import {
     quoteBlue, tenorReExp, validAttachmentTypes
 } from './types.js';

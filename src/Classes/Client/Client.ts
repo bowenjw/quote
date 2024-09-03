@@ -35,8 +35,8 @@ export class ExtendedClient extends Client<true> {
     // The sting that is used to split the custom id
     readonly splitCustomIDOn?: string;
 
-    // shoult the bot use the provided InteractionCreate event 
-    readonly useDefaultInterctionEvent: boolean = true;
+    // should the bot use the provided InteractionCreate event 
+    readonly useDefaultInteractionEvent: boolean = true;
 
     // Checks if the init function has run
     private _hasInitRun = false;
@@ -75,17 +75,17 @@ export class ExtendedClient extends Client<true> {
             replyOnError,
             replyMessageOnError,
             splitCustomIDOn,
-            useDefaultInterctionEvent
+            useDefaultInteractionEvent: useDefaultInteractionEvent
         } = options;
 
         // Misc configuration
 
-        if (useDefaultInterctionEvent) {
+        if (useDefaultInteractionEvent) {
             this.events.add(onInteractionCreate);
         }
         
         else {
-            this.useDefaultInterctionEvent = false;
+            this.useDefaultInteractionEvent = false;
         }
         
         this.receiveMessageComponents = receiveMessageComponents === undefined ? false : receiveMessageComponents;

@@ -43,7 +43,7 @@ export async function quoteMessage(message: Message<true>) {
             continue; 
         } 
 
-        // If channel is a fourm channel
+        // If channel is a forum channel
         if (channel.parent && channel.type == ChannelType.PublicThread &&
             channel.parent.type == ChannelType.GuildForum &&
             channel.parent.permissionsFor(guild.roles.everyone) &&
@@ -61,12 +61,15 @@ export async function quoteMessage(message: Message<true>) {
                 .has(PermissionsBitField.Flags.ViewChannel) ||
                 channel.id == channelId)
         ) {
-            linkedMessage = await channel.messages.fetch(linkedIds[2]);
+            const message = await channel.messages.fetch(linkedIds[2]);
             
             // If the linked message is not found, skip to the next match
-            if (!linkedMessage) {
+            if (message.inGuild()) {
+                linkedMessage = message;
+            }
+            else {
                 continue; 
-            } 
+            }
         }
 
         if (!linkedMessage) {

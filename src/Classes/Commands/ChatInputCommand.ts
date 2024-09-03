@@ -30,7 +30,7 @@ export class ChatInputCommand extends BaseCommand<SlashCommandBuilders, ChatInpu
     
     /**
      * Set the command builder method
-     * @param input Slah command builder or callback
+     * @param input slash command builder or callback
      * @returns The modified object
      */
     setBuilder(input: SlashCommandBuilder | ((commandBuilder: SlashCommandBuilder) => SlashCommandBuilder | SlashCommandSubcommandsOnlyBuilder | Omit<SlashCommandBuilder, 'addSubcommand' | 'addSubcommandGroup'>)): this {
