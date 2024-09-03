@@ -26,10 +26,7 @@ const client: Client = new Client({
     ],
     makeCache: Options.cacheWithLimits({
         ...Options.DefaultMakeCacheSettings,
-        MessageManager: {
-            maxSize: 1023,
-            keepOverLimit: message => message.author.id === client.user.id
-        },
+        MessageManager: { maxSize: 1023 },
         UserManager: {
             maxSize: 1023,
             keepOverLimit: user => user.id === client.user?.id
