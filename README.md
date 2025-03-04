@@ -1,3 +1,3 @@
 # Quote Bot
 
-Discord bot to qoute messages
+Discord bot to forward messages

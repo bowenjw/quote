@@ -3,21 +3,34 @@
  * The event is triggered when a message is deleted in a guild.
  */
 
-import { Events, Message } from 'discord.js';
+import { Events, Message, MessageReferenceType, OmitPartialGroupDMChannel, PartialMessage } from 'discord.js';
 import { Event } from '../../Classes/index.js';
+import { getLinkedMessages } from '../../features/index.js';
 
-export default new Event()
-    .setName(Events.MessageDelete) // Sets the name of the event to 'messageDelete'
-    .setOnce(false) // Specifies that the event can be triggered multiple times
-    .setExecute(async (message: Message) => {
-        // If the message is not in a guild, return
+
+export default new Event({
+    name: Events.MessageDelete,
+    once: false,
+    execute: (message: OmitPartialGroupDMChannel<Message<boolean> | PartialMessage>) => {
         if (!message.inGuild()) {
             return; 
         }
-        // console.log(message.deletable);
+        
         // Find and delete all messages sent by the bot that reference the deleted message
-        const messages = await message.channel.messages.fetch();
-        const toBeDeleted = messages.filter((m) => m.reference?.messageId == message.id && m.author == m.client.user);
-        // console.log(toBeDeleted);
-        toBeDeleted.forEach(async (m) => (await m.fetch(true)).delete());
-    });
+        void message.channel.messages.fetch().then(async (messages) => {
+            const linkedmessages = await getLinkedMessages(message)
+            const guildIds = linkedmessages?.map((m) => m.guildId)
+            const channelIds = linkedmessages?.map((m) => m.channelId)
+            const messageIds = linkedmessages?.map((m) => m.id)
+
+
+            const toBeDeleted = messages.filter((m) => m.reference?.type == MessageReferenceType.Forward &&
+                guildIds?.includes(m.reference.guildId!) &&
+                channelIds?.includes(m.reference.channelId) &&
+                messageIds?.includes(m.reference.messageId!) &&
+                m.author == m.client.user);
+            // console.log(toBeDeleted)
+            void toBeDeleted.first()?.delete();
+        });
+    }
+});

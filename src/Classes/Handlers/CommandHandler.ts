@@ -1,13 +1,11 @@
 import {
+    ApplicationCommandDataResolvable,
     ApplicationCommandType,
     AutocompleteInteraction, ChatInputCommandInteraction, Collection, ContextMenuCommandInteraction,
     Events,
-    RESTPostAPIChatInputApplicationCommandsJSONBody,
-    RESTPostAPIContextMenuApplicationCommandsJSONBody,
     Routes,
     Snowflake
 } from 'discord.js';
-import assert from 'node:assert/strict';
 import { Client } from '../Client/index.js';
 import { ChatInputCommand, ContextMenuCommand } from '../Commands/index.js';
 
@@ -39,44 +37,22 @@ export class CommandHandler {
     }
 
     /**
-     * validates that the expected values are present
-     * @param ApplicationCommand the command being inspected
-     * @param type type of application command to be expected
-     */
-    private validateApplicationCommand(ApplicationCommand: ContextMenuCommand | ChatInputCommand, type: ApplicationCommandType) {
-        assert(typeof ApplicationCommand.execute !== 'undefined', 'execute function not present');
-        assert(typeof ApplicationCommand.builder !== 'undefined', 'builder is not present');
-        if (ApplicationCommand.type !== type) new Error('Command Type does not match Expected');
-    }
-
-    /**
      * Add command to command handler
      * @param command Command to add
      * @returns the command handler
      */
     add(command: ChatInputCommand | ContextMenuCommand) {
-        const { type } = command;
-        try {
-            this.validateApplicationCommand(command, type);
-        }
-        catch (error) {
-            if (error instanceof Error) {
-                this.client.emit(Events.Error, error);
-            }
-            else {
-                throw error;
-            }
-        }
+        const { type, name } = command;
 		
         switch (type) {
             case ApplicationCommandType.ChatInput:
-                this._chatCommands.set(command.builder.name, command);
+                this._chatCommands.set(name, command);
                 break;
             case ApplicationCommandType.Message:
-                this._messageContextMenus.set(command.builder.name, command as ContextMenuCommand);
+                this._messageContextMenus.set(name, command as ContextMenuCommand);
                 break;
             case ApplicationCommandType.User:
-                this._userContextMenus.set(command.builder.name, command as ContextMenuCommand);
+                this._userContextMenus.set(name, command as ContextMenuCommand);
                 break;
             default:
                 break;
@@ -91,15 +67,8 @@ export class CommandHandler {
      */
     addChatCommands(commands: Collection<string, ChatInputCommand>) {
         for (const [ name, command ] of commands) {
-            try {
-                this.validateApplicationCommand(command, ApplicationCommandType.ChatInput);
-                this._chatCommands.set(name, command);
-            }
-            catch (error) {
-                this.client.emit(Events.Error, new Error(`Command "${name}" had an error: {error}`));
-            }
+            this._chatCommands.set(name, command);
         }
-        
         return this;
     }
 
@@ -110,13 +79,7 @@ export class CommandHandler {
      */
     addUserContextMenus(commands: Collection<string, ContextMenuCommand>) {
         for (const [ name, command ] of commands) {
-            try {
-                this.validateApplicationCommand(command, ApplicationCommandType.User);
-                this._userContextMenus.set(name, command);
-            }
-            catch (error) {
-                this.client.emit(Events.Error, new Error(`Command "${name}" had an error: {error}`));
-            }
+            this._userContextMenus.set(name, command);
         }
         return this;
     }
@@ -128,15 +91,8 @@ export class CommandHandler {
      */
     addMessageContextMenus(commands: Collection<string, ContextMenuCommand>) {
         for (const [ name, command ] of commands) {
-            try {
-                this.validateApplicationCommand(command, ApplicationCommandType.User);
-                this._messageContextMenus.set(name, command);
-            }
-            catch (error) {
-                this.client.emit(Events.Error, new Error(`Command "${name}" had an error: {error}`));
-            }
+            this._messageContextMenus.set(name, command);
         }
-        
         return this;
     }
 
@@ -148,22 +104,22 @@ export class CommandHandler {
         if (!this.client.loggedIn) throw Error('Client cannot register commands before init');
 
         this.client.emit(Events.Debug, 'Deploying commands...');
-        const globalCommandData = this.chatCommands.filter((f) => f.isGlobal === true).map((m) => m.toJSON())
-            .concat(this._userContextMenus.filter((f) => f.isGlobal === true).map((m) => m.toJSON()))
-            .concat(this._messageContextMenus.filter((f) => f.isGlobal === true).map((m) => m.toJSON()));
+        const globalCommandData: ApplicationCommandDataResolvable[] = this.chatCommands.filter((f) => f.isGlobal)
+            .map((m) => m.toJSON())
+            .concat(this._userContextMenus.filter((f) => f.isGlobal)
+                .map((m) => m.toJSON()))
+            .concat(this._messageContextMenus.filter((f) => f.isGlobal)
+                .map((m) => m.toJSON()));
         const sentCommands = await this.client.application.commands.set(globalCommandData);
-        this.client.emit(Events.Debug, `Deployed ${sentCommands.size} global command(s)`);
-        const guildCommandData = new Collection<
-            Snowflake,
-            (RESTPostAPIChatInputApplicationCommandsJSONBody | RESTPostAPIContextMenuApplicationCommandsJSONBody)[]
-        >();
-        // Get guild chat commands menus
-        this.chatCommands.filter((f) => f.isGlobal === false).map((m) => {
+        this.client.emit(Events.Debug, `Deployed ${sentCommands.size.toString()} global command(s)`);
+        
+        const guildCommandData = new Collection<Snowflake,ApplicationCommandDataResolvable[]>();
+        // Get guild chat commands
+        this.chatCommands.filter((f) => !f.isGlobal).map((m) => {
             const json = m.toJSON();
             m.guildIds.forEach((guildId) => {
-                const guild = guildCommandData.get(guildId);
-                if (guildCommandData.has(guildId) && guild != undefined) {
-                    guild.concat(json);
+                if (guildCommandData.has(guildId)) {
+                    guildCommandData.get(guildId)?.concat(json);
                 }
                 
                 else {
@@ -173,13 +129,12 @@ export class CommandHandler {
             });
 
         });
-        // Get guild context menus
-        this._userContextMenus.filter((f) => f.isGlobal === false).map((m) => {
+        // Get guild context
+        this._userContextMenus.filter((f) => !f.isGlobal).map((m) => {
             const json = m.toJSON();
             m.guildIds.forEach((guildId) => {
-                const guild = guildCommandData.get(guildId);
-                if (guildCommandData.has(guildId) && guild != undefined) {
-                    guild.concat(json);
+                if (guildCommandData.has(guildId)) {
+                    guildCommandData.get(guildId)?.concat(json);
                 }
                 
                 else {
@@ -189,12 +144,11 @@ export class CommandHandler {
             });
         });
 
-        this._messageContextMenus.filter((f) => f.isGlobal === false).map((m) => {
+        this._messageContextMenus.filter((f) => !f.isGlobal).map((m) => {
             const json = m.toJSON();
             m.guildIds.forEach((guildId) => {
-                const guild = guildCommandData.get(guildId);
-                if (guildCommandData.has(guildId) && guild != undefined) {
-                    guild.concat(json);
+                if (guildCommandData.has(guildId)) {
+                    guildCommandData.get(guildId)?.concat(json);
                 }
                 
                 else {
@@ -208,7 +162,7 @@ export class CommandHandler {
             await this.client.application.commands.set(json, guildIds);
         }
         
-        this.client.emit(Events.Debug, `Deployed commands to ${guildCommandData.size} guilds`);
+        this.client.emit(Events.Debug, `Deployed commands to ${guildCommandData.size.toString()} guilds`);
         this.client.emit(Events.Debug, 'Commands registered');
     }
     /**
@@ -217,26 +171,32 @@ export class CommandHandler {
      */
     async deregisterGuildCommands(guildId?: string) {
         try {
-            if (guildId) {
+            if (guildId !== undefined) {
                 await this.rest.put(Routes.applicationGuildCommands(this.client.user.id, guildId), { body: [] })
-                    .then(() => this.client.emit(Events.Debug, `Successfully deleted all guild commands in ${guildId}.`))
-                    .catch((e) => this.client.emit(Events.Error, e));
+                    .catch((e: unknown) => {
+                        if(e instanceof Error)
+                            this.client.emit(Events.Error, e)
+                        }
+                    );
+                this.client.emit(Events.Debug, `Successfully deleted all guild commands in ${guildId}.`)
             }
             
             else {
                 for ([guildId] of await (this.client.guilds.fetch())) {
                     await this.rest.put(Routes.applicationGuildCommands(this.client.user.id, guildId), { body: [] })
-                        .catch((e) => this.client.emit(Events.Error, e));
+                        .catch((e: unknown) => {
+                            if(e instanceof Error)
+                                this.client.emit(Events.Error, e)
+                            }
+                        );
                 }
                 
                 this.client.emit(Events.Debug, `Successfully deleted all guild commands.`);
             }
         }
         catch (error) {
-            if (error instanceof Error) {
+            if(error instanceof Error)
                 this.client.emit(Events.Error, error);
-            }
-            throw error;
         }
         
     }
@@ -244,49 +204,33 @@ export class CommandHandler {
     /**
      * Run function for a chat command in handler
      * @param interaction received interaction
-     * @returns The function for the interaction
      */
     runChatCommand(interaction: ChatInputCommandInteraction) {
-        const commandObj = this.chatCommands.get(interaction.commandName);
-        if (commandObj) {
-            return commandObj.execute(interaction);
-        }
+        this.chatCommands.get(interaction.commandName)?.execute(interaction);
     }
 
     /**
      * Run function for an autocomplete interaction in handler
      * @param interaction received interaction
-     * @returns The function for the interaction
      */
     runAutocomplete(interaction: AutocompleteInteraction) {
-        const commandObj = this.chatCommands.get(interaction.commandName);
-        if (commandObj && commandObj.autocomplete) {
-            return commandObj.autocomplete(interaction);
-        }
+        this.chatCommands.get(interaction.commandName)?.autocomplete(interaction);
     }
 
     /**
      * Run function for a user context command in handler
      * @param interaction received interaction
-     * @returns The function for the interaction
      */
     runUserContextMenus(interaction: ContextMenuCommandInteraction) {
-        const commandObj = this._userContextMenus.get(interaction.commandName);
-        if (commandObj) {
-            return commandObj.execute(interaction);
-        }
+        this._userContextMenus.get(interaction.commandName)?.execute(interaction);
     }
 
     /**
      * Run function for a message context command in handler
      * @param interaction received interaction
-     * @returns The function for the interaction
      */
     runMessageContextMenus(interaction: ContextMenuCommandInteraction) {
-        const commandObj = this._messageContextMenus.get(interaction.commandName);
-        if (commandObj) {
-            return commandObj.execute(interaction);
-        }
+        this._messageContextMenus.get(interaction.commandName)?.execute(interaction);
     }
     /**
      * create a command handler
