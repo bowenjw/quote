@@ -15,7 +15,6 @@ WORKDIR /usr/bot
 
 COPY package.json .
 COPY package-lock.json .
-COPY ./locales ./locales
 
 RUN npm ci --omit=dev
 
