@@ -5,26 +5,27 @@
 
 import {
     Events,
-    Message
+    Message,
+    OmitPartialGroupDMChannel
 } from 'discord.js';
+
 import { Event } from '../../Classes/index.js';
-import { quoteMessage } from '../../fetures/quote/index.js';
+import { getLinkedMessages } from '../../features/index.js';
 
 // Namespace for message-related keys
 export const ns = 'message';
 
-export default new Event()
-    .setName(Events.MessageCreate) // Sets the name of the event to 'messageCreate'
-    .setOnce(false) // Specifies that the event can be triggered multiple times
-    .setExecute(async (message: Message) => {
-        const { client, partial } = message;
-        if (partial) {
-            client.emit(Events.Debug, 'Fetching partial message ...');
-            await message.fetch(true).catch(e => client.emit(Events.Error, e));
-        }
-        if (message.inGuild()) {
-            quoteMessage(message);
-        }
-        
-        
-    });
+export default new Event({
+    name: Events.MessageCreate,  // Sets the name of the event to 'messageCreate'
+    once: false, // Specifies that the event can be triggered multiple times
+    execute: (message: OmitPartialGroupDMChannel<Message<boolean>>) => {
+        if (!message.inGuild() || message.author === message.client.user)
+            return
+
+        void getLinkedMessages(message).then((messages) => {
+            messages?.forEach((m) => {
+                void m.forward(message.channel)
+            })
+        })
+    }
+});

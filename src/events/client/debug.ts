@@ -3,7 +3,7 @@ import { Event } from '../../Classes/index.js';
 
 export default new Event({
     name: Events.Debug,
-    execute: async (info: string) => {
+    execute: (info: string) => {
         if (info.startsWith('[WS => ')) {
             return;
         }

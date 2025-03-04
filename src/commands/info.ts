@@ -5,55 +5,68 @@
  */
 
 import {
-    ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, MessageActionRowComponentBuilder
+    ActionRowBuilder,
+    ButtonBuilder,
+    ButtonStyle,
+    EmbedBuilder,
+    InteractionContextType,
+    MessageFlags,
+    SlashCommandBuilder
 } from 'discord.js';
 import { ChatInputCommand } from '../Classes/index.js';
-import { quoteBlue } from '../fetures/quote/types.js';
-import { localize } from '../i18n.js';
+import { defaultLocale } from '../locales/index.js';
+import { buttonLabelCode, buttonLabelForwarding, buttonLabelInvite, buttonLabelSupport, commandDescription, commandName, embedDescription } from '../locales/info.js';
+import { quoteBlue } from '../types.js';
 
 export const ns = 'info'; // Namespace for localization
 
-export default new ChatInputCommand()
-    .setBuilder((builder) => builder
-        .setName('info') // Sets the name of the command using localization
-        .setDescription('Get Info about Quote bot') // Sets the description of the command using localization
-        .setNameLocalizations(localize.discordLocalizationRecord('info-name', 'info')) // Sets the localized names for the command
-        .setDescriptionLocalizations(localize.discordLocalizationRecord('info-description', ns)) // Sets the localized descriptions for the command
-        .setDMPermission(true) // Sets the command to be available in DMs
-    )
-    .setExecute(async (interaction) => {
-        
-        // Determines the locale based on the channel (guild or DM)
-        let locale = interaction.locale;
-        if (interaction.inGuild()) {
-            locale = interaction.guildLocale;
-        }
+export default new ChatInputCommand({
+    builder: new SlashCommandBuilder()
+        .setName(commandName[defaultLocale] ?? 'info') // Sets the name of the command using localization
+        .setDescription( commandDescription[defaultLocale] ??'Get Info about Quote bot') // Sets the description of the command using localization
+        .setNameLocalizations(commandName) // Sets the localized names for the command
+        .setDescriptionLocalizations(commandDescription) // Sets the localized descriptions for the command
+        .setContexts(InteractionContextType.Guild, InteractionContextType.PrivateChannel), // Sets the command to be available in DMs
+    execute: (interaction) => {
 
-        const { client } = interaction;
+        const { client, locale } = interaction;
         const embed = new EmbedBuilder()
             .setTitle(`${client.user?.username}`) // Sets the title of the embed as the bot's username
-            .setDescription(localize.t('info-embed', ns, locale)) // Sets the description of the embed using localization
-            .setFields(
-                {
-                    name: localize.t('info-programlang', ns, locale), value: `Node.Js ${process.version}`, inline: true 
-                } // Adds a field for the programming language used by the bot (Node.js)
-            )
+            .setDescription(embedDescription[locale] ?? 'Get Info about Quote bot') // Sets the description of the embed using localization
+            .setThumbnail(client.user.avatarURL({forceStatic: true}))
             .setColor(quoteBlue); // Sets the color of the embed
 
-        const row = new ActionRowBuilder<MessageActionRowComponentBuilder>()
-            .addComponents(
+        const rowOne = new ActionRowBuilder<ButtonBuilder>()
+            .addComponents([
+                new ButtonBuilder()
+                    .setURL('discord://discord.com/oauth2/authorize?client_id=1065105541313077458&permissions=292057861120&integration_type=0&scope=bot') // Sets the URL to navigate when the button is clicked (bot invite link)
+                    .setLabel(buttonLabelInvite[locale] ?? 'Add bot') // Sets the label of the button using localization
+                    .setEmoji('🤖')
+                    .setStyle(ButtonStyle.Link), // Sets the style of the button as a link, support(locale, ns)]);
                 new ButtonBuilder()
                     .setURL('discord://discord.gg/WsBXJCHz5G') // Sets the URL to navigate when the button is clicked (support server invite)
-                    .setLabel(localize.t('info-support', ns, locale)) // Sets the label of the button using localization
-                    .setStyle(ButtonStyle.Link), // Sets the style of the button as a link
+                    .setLabel(buttonLabelSupport[locale] ?? 'Join Support Server') // Sets the label of the button using localization
+                    .setEmoji('🆘')
+                    .setStyle(ButtonStyle.Link) // Sets the style of the button as a link]);
+            ]);
+        const rowTwo = new ActionRowBuilder<ButtonBuilder>()
+            .addComponents([
                 new ButtonBuilder()
-                    .setURL('discord://discord.com/api/oauth2/authorize?client_id=1065105541313077458&permissions=292057860096&scope=bot') // Sets the URL to navigate when the button is clicked (bot invite link)
-                    .setLabel(localize.t('info-invite', ns, locale)) // Sets the label of the button using localization
-                    .setStyle(ButtonStyle.Link) // Sets the style of the button as a link
-            );
+                    .setURL('https://support.discord.com/hc/en-us/articles/24640649961367-Message-Forwarding')
+                    .setLabel(buttonLabelForwarding[locale] ?? 'Learn About Message Forwarding')
+                    .setEmoji('📨')
+                    .setStyle(ButtonStyle.Link),
+                new ButtonBuilder()
+                    .setURL('https://github.com/bowenjw/quote')
+                    .setLabel(buttonLabelCode[locale] ??'See the Code')
+                    .setEmoji('💾')
+                    .setStyle(ButtonStyle.Link)
+            ])
 
-        interaction.reply({
+        void interaction.reply({
+            flags: MessageFlags.Ephemeral,
             embeds: [embed], // Sends the embed as part of the reply
-            components: [row] // Sends the action row with the buttons as part of the reply
-        });
-    });
+            components: [rowOne, rowTwo] // Sends the action row with the buttons as part of the reply
+        })
+    }
+})

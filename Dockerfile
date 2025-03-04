@@ -23,4 +23,4 @@ COPY --from=builder /usr/bot/dist/ ./dist
 
 USER node
 
-CMD ["npm", "run", "prod"]
+CMD ["node", "."]

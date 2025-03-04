@@ -7,6 +7,16 @@
 		"source.fixAll": "explicit",
 		"source.organizeImports": "explicit"
 	},
-	"eslint.experimental.useFlatConfig": true,
-	"eslint.workingDirectories": [{"mode": "auto"}]
+	"eslint.useFlatConfig": true,
+    "eslint.workingDirectories": [
+        {
+            "mode": "auto"
+        }
+    ],
+    "cSpell.words": [
+        "Commandvalidates",
+        "gifs",
+        "repliable",
+        "virtuals"
+    ]
 }
